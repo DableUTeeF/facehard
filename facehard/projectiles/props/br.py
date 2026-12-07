@@ -92,7 +92,7 @@ BPR_14 = BPR_13.evolve(
 
 BPR_15 = _POST_WWI_BASE.evolve(
     shatres=0, apcap=2, plim=1.01, pdam=1.01, critagl=-38, ltcase=0,
-    description="13.5\" MK 1A APC"
+    description="16\" MK 1B APC"
 )
 
 BPR_16 = BPR_15.evolve(plim=1.05, pdam=1.05, description="15\" MK 1A APC")

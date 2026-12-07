@@ -88,13 +88,13 @@ class Temporary:
 
     class BR:
         _14_IN_45_BRITISH = Projectile(
-            br.BPR_7,
+            br.BPR_16,
             name='14"/45 gun, Mk 1B',
             introduction_year=1,
             nation=Nation.BRITAIN,
         )
         _15_IN_42_BRITISH_MK13A = Projectile(
-            br.BPR_7,
+            br.BPR_16,
             name='15"/42 gun, Mk 13A',
             introduction_year=1,
             nation=Nation.BRITAIN,
@@ -124,13 +124,13 @@ class Temporary:
             nation=Nation.BRITAIN,
         )
         _16_IN_45_BRITISH_MK1B = Projectile(
-            br.BPR_7,
+            br.BPR_16,
             name='16"/45 gun, Mk 1B',
             introduction_year=1,
             nation=Nation.BRITAIN,
         )
         _16_IN_45_BRITISH_MK2B = Projectile(
-            br.BPR_9,
+            br.BPR_16,
             name='16/45 gun, Mk 2B',
             introduction_year=1,
             nation=Nation.BRITAIN,
