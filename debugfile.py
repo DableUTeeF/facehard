@@ -19,62 +19,83 @@ if __name__ == '__main__':
         br.BPR_13, br.BPR_14, br.BPR_15, br.BPR_16, br.BPR_17
     ]
     alldiffsindict = {}
-    for n in british_props:
-        projectile = Projectile(
-            n,
-            name='15"/42 gun, Mk 3A Greenboy',
-            introduction_year=1,
-            nation=Nation.BRITAIN,
-        )
+    # for bpr in dir(br):
+    #     if 'BPR_' not in bpr:
+    #         continue
+    #     n = getattr(br, bpr)
+    #     projectile = Projectile(
+    #         n,
+    #         name='15"/42 gun, Mk 3A Greenboy',
+    #         introduction_year=1,
+    #         nation=Nation.BRITAIN,
+    #     )
+    #
+    #     table_name = projectile.name
+    #     data = get_penetration_data(table_name)
+    #     d = data.diameter
+    #     wt = data.shell_props.total_weight
+    #     diffs = []
+    #     for item in data.ranges:
+    #         r = item.range
+    #         if r > 26:
+    #             break
+    #         vs = item.velocity
+    #         ob = item.angle_of_descent
+    #         pen = item.us
+    #         if isinstance(pen.ef, str):
+    #             continue
+    #         ta = "N/A"
+    #         vlmt = 1
+    #         for tt in range(int(pen.ef * 10) + 100, int(pen.ef * 10) - 100, -1):
+    #             ta = tt / 10
+    #             app = FaceHard80()
+    #             vlmt = app.run_preset(ta=ta, armr=pen.aid, proj=projectile, d=d, wt=wt, ob=ob, vs=vs)
+    #             if vlmt <= vs:
+    #                 break
+    #         diffs.append(abs(pen.ef - ta))
+    #     alldiffsindict[n.description] = diffs[:]
+    #     if len(diffs) > 0:
+    #         print(bpr, n.description, sum(diffs) / len(diffs))
+    print('', end='')
+    # projectile = Temporary.BR._15_IN_42_BRITISH_GREENBOY
+    projectile = Projectile(
+        br.BPR_9,
+        name='15"/42 gun, Mk 3A Greenboy',
+        introduction_year=1,
+        nation=Nation.BRITAIN,
+    )
 
-        table_name = projectile.name
-        data = get_penetration_data(table_name)
-        d = data.diameter
-        wt = data.shell_props.total_weight
-        diffs = []
-        for item in data.ranges:
-            r = item.range
-            if r > 26:
+    table_name = projectile.name
+    data = get_penetration_data(table_name)
+    # 'Range', 'Angle', 'Velocity', 'British CA_PP', 'British CA_H', 'British CA_NL', 'British CA_EFF'
+    d = data.diameter
+    wt = data.shell_props.total_weight
+    for item in data.ranges:
+        r = item.range
+        vs = item.velocity
+        ob = item.angle_of_descent
+        if r > 26:
+            break
+        pen = item.br
+        taef = "N/A"
+        tanl = "N/A"
+        vebl = 1
+        vlmt = 1
+        for tt in range(int(pen.ef*10) + 100, int(pen.ef*10) - 100, -1):
+            taef = tt / 10
+            app = FaceHard80()
+            vlmt = app.run_preset(ta=taef, armr=pen.aid, proj=projectile, d=d, wt=wt, ob=ob, vs=vs)
+            vebl = app.vebl
+            if vebl <= vs:
                 break
-            vs = item.velocity
-            ob = item.angle_of_descent
-            pen = item.us
-            if isinstance(pen.ef, str):
-                continue
-            ta = "N/A"
-            vlmt = 1
-            for tt in range(int(pen.ef * 10) + 100, int(pen.ef * 10) - 100, -1):
-                ta = tt / 10
+        print(r, vlmt, vs, pen.ef, taef, pen.ef - taef, end=' | ')
+        if not isinstance(pen.nl, str):
+            for tt in range(int(pen.nl*10) + 100, int(pen.nl*10) - 100, -1):
+                tanl = tt / 10
                 app = FaceHard80()
-                vlmt = app.run_preset(ta=ta, armr=pen.aid, proj=projectile, d=d, wt=wt, ob=ob, vs=vs)
+                vlmt = app.run_preset(ta=tanl, armr=pen.aid, proj=projectile, d=d, wt=wt, ob=ob, vs=vs)
+                vebl = app.vebl
                 if vlmt <= vs:
                     break
-            diffs.append(abs(pen.ef - ta))
-        alldiffsindict[n.description] = diffs[:]
-        if len(diffs) > 0:
-            print(n.description, sum(diffs) / len(diffs))
-    print()
-    # projectile = Temporary.BR._15_IN_42_BRITISH_GREENBOY
-    # table_name = projectile.name
-    # data = get_penetration_data(table_name)
-    # # 'Range', 'Angle', 'Velocity', 'British CA_PP', 'British CA_H', 'British CA_NL', 'British CA_EFF'
-    # d = data.diameter
-    # wt = data.shell_props.total_weight
-    # for item in data.ranges:
-    #     r = item.range
-    #     vs = item.velocity
-    #     ob = item.angle_of_descent
-    #     if r > 26:
-    #         break
-    #     pen = item.br
-    #     ta = "N/A"
-    #     vebl = 1
-    #     vlmt = 1
-    #     for tt in range(int(pen.ef*10) + 100, int(pen.ef*10) - 100, -1):
-    #         ta = tt / 10
-    #         app = FaceHard80()
-    #         vlmt = app.run_preset(ta=ta, armr=pen.aid, proj=projectile, d=d, wt=wt, ob=ob, vs=vs, wb=1802)
-    #         vebl = app.vebl
-    #         if vlmt <= vs:
-    #             break
-    #     print(r, vlmt, vs, pen.ef, ta, pen.ef - ta)
+            print(pen.nl, tanl, pen.nl - tanl, end='')
+        print()

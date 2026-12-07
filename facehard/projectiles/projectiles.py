@@ -112,7 +112,7 @@ class Temporary:
             nation=Nation.BRITAIN,
         )
         _15_IN_42_BRITISH_GREENBOY = Projectile(
-            br.BPR_13,
+            br.BPR_9,
             name='15"/42 gun, Mk 3A Greenboy',
             introduction_year=1,
             nation=Nation.BRITAIN,
