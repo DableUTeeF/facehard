@@ -63,6 +63,10 @@
    - **Spacing between classes or standalone functions:** 2 empty lines.
    - **General code spacing:** No 2 consecutive empty lines inside functions or between general code blocks.
    - **Comments:** EXACTLY 2 spaces before all inline/end-of-line comments.
+11. **British Projectile Context:**
+    - **Greenboy Shells:** The 12" Mk 7 (`BPR_8`) was a product of the Greenboy project, but it is not necessarily the "only" historically correct property set for all large caliber Greenboy shells. The 15" Mk 5A (`BPR_9`) is another likely candidate despite its specific label. `BPR_13` (9.2" Greenboy) is a specialized Coast Defense variant but shares identical metallurgical constants ($A_{ed}/B_{ed}/C_{ed}$) with `BPR_8`.
+    - **Post-1930 Shells:** `BPR_16` (labeled `14-16" POST-1930` in `FH80SBM1.BAS`) is the correct historical template for British 14" and 16" post-1930 shells (e.g., 16" Mk 1B/2B), representing the historian-vetted metallurgical model.
+    - **Discrepancy Note:** Audit reports against the 15" Mk 3A Greenboy table show that while `BPR_9/10` provide better high-velocity fits, all standard templates diverge significantly (~3-4 inches) at striking velocities below 1800 fps.
 7. **Application Status:** The "Colon Logic" and "Parameter Wrapping" changes have been partially applied to `main.py`. The "pdam no-op" logic was also updated in the last step.
 8. **Naming Preferences:** 
    - For variables that must start with a number (e.g., caliber names), use an **underscore prefix** for the time being. Example: `_15_INCH`.

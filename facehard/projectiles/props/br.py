@@ -95,5 +95,5 @@ BPR_15 = _POST_WWI_BASE.evolve(
     description="16\" MK 1B APC"
 )
 
-BPR_16 = BPR_15.evolve(plim=1.05, pdam=1.05, description="15\" MK 1A APC")
+BPR_16 = BPR_15.evolve(plim=1.05, pdam=1.05, description="14-16\" POST-1930")
 BPR_17 = BPR_16.evolve(cardonald=1, description="15\" CARDONALD")

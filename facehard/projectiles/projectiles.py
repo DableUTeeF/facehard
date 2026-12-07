@@ -124,7 +124,7 @@ class Temporary:
             nation=Nation.BRITAIN,
         )
         _16_IN_45_BRITISH_MK1B = Projectile(
-            br.BPR_16,
+            br.BPR_15,
             name='16"/45 gun, Mk 1B',
             introduction_year=1,
             nation=Nation.BRITAIN,
