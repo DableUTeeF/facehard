@@ -214,7 +214,7 @@ def main():
         "KC n/A": "GER",
         "VH": "JP"
     }
-
+    short_to_armor = {v: k for k, v in armor_to_short.items()}
     fixed_columns = ["Range", "Angle", "Velocity", "BR", "US", "IT", "GER", "JP"]
 
     # Summary statistics accumulator
@@ -244,7 +244,8 @@ def main():
         num_rows = len(data.ranges)
         
         results = []
-        actual_repro_results = []
+        actual_results = []
+        repro_results = []
         color_info = []
         
         for item in data.ranges:
@@ -253,8 +254,8 @@ def main():
             vs = item.velocity
 
             row_res = {'Range': rng, 'Angle': ob, 'Velocity': vs}
-            row_actual_repro = {'Range': rng, 'Angle': ob, 'Velocity': vs}
-            row_colors = {}
+            row_act = {'Range': rng, 'Angle': ob, 'Velocity': vs}
+            row_repro = {'Range': rng, 'Angle': ob, 'Velocity': vs}
             
             # Use binary search with run_preset logic
             def solve_ta(target_vs, limit_type, aid):
@@ -302,13 +303,14 @@ def main():
                 "JP": Armor.Japan.VH
             }
 
-            for short_arm, pen in armor_map.items():
+            for short_arm in ["BR", "US", "IT", "GER", "JP"]:
+                pen = armor_map[short_arm]
                 raw_nl = pen.nl
                 raw_eff = pen.ef
                 aid = armor_ids[short_arm]
                 
-                diff_nl, diff_eff = None, None
                 repro_nl_val, repro_eff_val = None, None
+                diff_nl, diff_eff = None, None
                 
                 if isinstance(raw_nl, float) and raw_nl != 0:
                     repro_nl_val = solve_ta(vs, 'vlmt', aid)
@@ -319,38 +321,32 @@ def main():
                     repro_eff_val = solve_ta(vs, 'vebl', aid)
                     diff_eff = round((repro_eff_val - raw_eff) / raw_eff, 4)
                     summary_stats_accumulator[short_nation][name]['EFF_diffs'].append(diff_eff)
-                
-                color_nl = get_color(diff_nl)
-                color_eff = get_color(diff_eff)
-                
-                final_diff_nl = diff_nl if color_nl != "OMIT" else None
-                final_diff_eff = diff_eff if color_eff != "OMIT" else None
-                
-                if final_diff_nl is not None or final_diff_eff is not None:
-                    row_res[short_arm] = (final_diff_nl, final_diff_eff)
-                
-                row_actual_repro[short_arm] = (raw_nl, repro_nl_val, raw_eff, repro_eff_val)
+
+                row_res[f"{short_arm}_NL"] = diff_nl
+                row_res[f"{short_arm}_EFF"] = diff_eff
+                row_act[f"{short_arm}_NL"] = raw_nl
+                row_act[f"{short_arm}_EFF"] = raw_eff
+                row_repro[f"{short_arm}_NL"] = repro_nl_val
+                row_repro[f"{short_arm}_EFF"] = repro_eff_val
             
             results.append(row_res)
-            actual_repro_results.append(row_actual_repro)
-            color_info.append(row_colors)
+            actual_results.append(row_act)
+            repro_results.append(row_repro)
         
         if results:
             sheet_name = re.sub(r'[\\/*?:\[\]]', '_', name[:31])
-            df_res = pd.DataFrame(results)
-            df_act = pd.DataFrame(actual_repro_results)
             
-            # Ensure all fixed columns are present and in order
-            for col in fixed_columns:
-                if col not in df_res.columns:
-                    df_res[col] = None
-                if col not in df_act.columns:
-                    df_act[col] = None
+            # Prepare full column list
+            full_columns = ["Range", "Angle", "Velocity"]
+            for sa in ["BR", "US", "IT", "GER", "JP"]:
+                full_columns.append(f"{sa}_NL")
+                full_columns.append(f"{sa}_EFF")
+
+            df_res = pd.DataFrame(results).reindex(columns=full_columns)
+            df_act = pd.DataFrame(actual_results).reindex(columns=full_columns)
+            df_repro = pd.DataFrame(repro_results).reindex(columns=full_columns)
             
-            df_res = df_res[fixed_columns]
-            df_act = df_act[fixed_columns]
-            
-            nation_data[nation][sheet_name] = (df_res, df_act, color_info)
+            nation_data[nation][sheet_name] = (df_res, df_act, df_repro)
 
     os.makedirs(os.path.join('output', 'formatted'), exist_ok=True)
     for nation, tables in nation_data.items():
@@ -360,76 +356,97 @@ def main():
         filename = os.path.join('output', 'formatted', f"discrepancies_excel_formatted_{short_nation}.xlsx")
         print(f"Saving {filename}...")
         with pd.ExcelWriter(filename, engine='openpyxl') as writer:
-            for table_name, (df, df_actual, colors) in tables.items():
-                df.to_excel(writer, sheet_name=table_name, index=False)
+            for table_name, (df, df_actual, df_repro) in tables.items():
+                # Write top-level nation headers
+                # We will write the DataFrame starting from row 3 to leave room for headers
+                df.to_excel(writer, sheet_name=table_name, index=False, startrow=1)
                 worksheet = writer.sheets[table_name]
                 
-                # Write Actual/Repo table below
-                start_row = len(df) + 4
-                worksheet.cell(row=start_row - 1, column=1, value="Actual vs Reproduced: (NL_Actual, NL_Repo) Eff_Actual, EFF_Repo")
-                df_actual.to_excel(writer, sheet_name=table_name, startrow=start_row - 1, index=False)
+                # Merge and write Nation headers in Row 1
+                from openpyxl.styles import Alignment
+                center_align = Alignment(horizontal='center')
+                for sa_idx, sa in enumerate(["BR", "US", "IT", "GER", "JP"]):
+                    col_start = 4 + sa_idx * 2 # 1-indexed: 4 is D
+                    worksheet.merge_cells(start_row=1, start_column=col_start, end_row=1, end_column=col_start+1)
+                    cell = worksheet.cell(row=1, column=col_start)
+                    cell.value = sa
+                    cell.alignment = center_align
 
-                # Format discrepancy table
+                # Format discrepancy table (MAPE %)
+                # Row 2 (headers written by to_excel) has NL, EFF suffixes
                 for col_idx, col_name in enumerate(df.columns):
-                    max_content_len = df[col_name].astype(str).map(len).max()
-                    header_len = len(str(col_name))
-                    max_len = max(max_content_len, header_len) + 2
-                    worksheet.column_dimensions[chr(65 + col_idx)].width = max_len * 1.5
+                    col_letter = chr(65 + (col_idx % 26)) # basic support for A-Z
+                    if col_idx >= 26: col_letter = chr(65 + col_idx // 26 - 1) + chr(65 + col_idx % 26)
                     
-                    if col_name in armor_to_short.values():
-                        for row_idx, row_data in enumerate(df[col_name], start=2):
-                            if isinstance(row_data, tuple):
-                                nl_v, eff_v = row_data
-                                cell = worksheet.cell(row=row_idx, column=col_idx + 1)
-                                
-                                from openpyxl.cell.rich_text import CellRichText, TextBlock, InlineFont
-                                rt = CellRichText()
-                                if nl_v is not None:
-                                    c_nl = get_color(nl_v)
-                                    if c_nl == "OMIT": c_nl = "000000"
-                                    rt.append(TextBlock(InlineFont(color=c_nl), f"({round(nl_v * 100, 2)}%)"))
-                                if nl_v is not None and eff_v is not None:
-                                    rt.append(" ")
-                                if eff_v is not None:
-                                    c_eff = get_color(eff_v)
-                                    if c_eff == "OMIT": c_eff = "000000"
-                                    rt.append(TextBlock(InlineFont(color=c_eff), f"{round(eff_v * 100, 2)}%"))
-                                cell.value = rt
+                    max_len = 10
+                    if not df[col_name].empty:
+                        max_val = df[col_name].astype(str).map(len).max()
+                        max_len = max(max_len, max_val)
+                    worksheet.column_dimensions[col_letter].width = (max_len + 2) * 1.2
 
-                # Format Actual/Repo table
-                for col_idx, col_name in enumerate(df_actual.columns):
-                    if col_name in armor_to_short.values():
-                        for row_idx, row_data in enumerate(df_actual[col_name], start=start_row + 1):
-                            if isinstance(row_data, tuple):
-                                raw_nl, repro_nl, raw_eff, repro_eff = row_data
-                                r_nl_s = round(raw_nl, 2) if isinstance(raw_nl, (int, float)) else '-'
-                                p_nl_s = round(repro_nl, 2) if isinstance(repro_nl, (int, float)) else '-'
-                                r_eff_s = round(raw_eff, 2) if isinstance(raw_eff, (int, float)) else '-'
-                                p_eff_s = round(repro_eff, 2) if isinstance(repro_eff, (int, float)) else '-'
-                                
+                    if col_name.endswith("_NL") or col_name.endswith("_EFF"):
+                        # Clean up headers in row 2 (strip nation prefix)
+                        header_cell = worksheet.cell(row=2, column=col_idx+1)
+                        header_cell.value = "NL" if col_name.endswith("_NL") else "EFF"
+                        
+                        for row_idx, val in enumerate(df[col_name], start=3):
+                            if val is not None and not (isinstance(val, float) and math.isnan(val)):
                                 cell = worksheet.cell(row=row_idx, column=col_idx + 1)
+                                color = get_color(val)
+                                is_bold = (color != "OMIT")
+                                if color == "OMIT": color = "000000"
+                                cell.font = Font(color=color, bold=is_bold)
+                                cell.value = f"{round(val * 100, 2)}%"
+
+                # Write Actual / Reproduced table below
+                start_row = len(df) + 6
+                worksheet.cell(row=start_row - 2, column=1, value="Actual / Reproduced: Actual / Reproduced")
+                
+                # Write nation headers for second table
+                for sa_idx, sa in enumerate(["BR", "US", "IT", "GER", "JP"]):
+                    col_start = 4 + sa_idx * 2
+                    worksheet.merge_cells(start_row=start_row - 1, start_column=col_start, end_row=start_row - 1, end_column=col_start+1)
+                    cell = worksheet.cell(row=start_row - 1, column=col_start)
+                    cell.value = sa
+                    cell.alignment = center_align
+
+                # Prepare the "Actual / Reproduced" combined string view
+                # We reuse the column structure of the top table
+                for row_idx in range(len(df)):
+                    # Range, Angle, Velocity
+                    for c_idx in range(3):
+                        worksheet.cell(row=start_row + 1 + row_idx, column=c_idx + 1, value=df_actual.iloc[row_idx, c_idx])
+                    
+                    # NL/EFF pairs
+                    for sa_idx, sa in enumerate(["BR", "US", "IT", "GER", "JP"]):
+                        for type_suffix in ["NL", "EFF"]:
+                            col_key = f"{sa}_{type_suffix}"
+                            col_idx = 4 + sa_idx * 2 + (0 if type_suffix == "NL" else 1)
+                            
+                            act_val = df_actual.iloc[row_idx].get(col_key)
+                            rep_val = df_repro.iloc[row_idx].get(col_key)
+                            diff_val = df.iloc[row_idx].get(col_key)
+                            
+                            if act_val is not None and rep_val is not None and not (isinstance(diff_val, float) and math.isnan(diff_val)):
+                                cell = worksheet.cell(row=start_row + 1 + row_idx, column=col_idx)
+                                color = get_color(diff_val)
+                                is_bold = (color != "OMIT")
+                                if color == "OMIT": color = "000000"
+                                
+                                act_s = round(act_val, 2) if isinstance(act_val, (int, float)) else act_val
+                                rep_s = round(rep_val, 2) if isinstance(rep_val, (int, float)) else rep_val
+                                
                                 from openpyxl.cell.rich_text import CellRichText, TextBlock, InlineFont
                                 rt = CellRichText()
-                                
-                                # (raw_nl - repro_nl)
-                                if isinstance(raw_nl, (int, float)) and isinstance(repro_nl, (int, float)):
-                                    diff_p = (repro_nl - raw_nl) / raw_nl if raw_nl != 0 else 0
-                                    c_nl = get_color(diff_p)
-                                    if c_nl == "OMIT": c_nl = "000000"
-                                    rt.append(TextBlock(InlineFont(color=c_nl), f"({r_nl_s} - {p_nl_s})"))
-                                    if isinstance(raw_eff, (int, float)) and isinstance(repro_eff, (int, float)):
-                                        rt.append(" ")
-                                
-                                # raw_eff - repro_eff
-                                if isinstance(raw_eff, (int, float)) and isinstance(repro_eff, (int, float)):
-                                    diff_p = (repro_eff - raw_eff) / raw_eff if raw_eff != 0 else 0
-                                    c_eff = get_color(diff_p)
-                                    if c_eff == "OMIT": c_eff = "000000"
-                                    rt.append(TextBlock(InlineFont(color=c_eff), f"{r_eff_s} - {p_eff_s}"))
-                                else:
-                                    rt.append(f"{r_eff_s} - {p_eff_s}")
-                                
+                                rt.append(TextBlock(InlineFont(color=color, b=is_bold), f"{act_s} / {rep_s}"))
                                 cell.value = rt
+                            
+                            # Sub headers for second table
+                            worksheet.cell(row=start_row, column=col_idx, value=type_suffix)
+                
+                # Fix subheaders in second table for Range/Angle/Velocity
+                for c_idx, c_name in enumerate(["Range", "Angle", "Velocity"]):
+                    worksheet.cell(row=start_row, column=c_idx+1, value=c_name)
 
     # After all nations are done, create the summary file
     import numpy as np
