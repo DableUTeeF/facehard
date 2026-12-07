@@ -67,6 +67,7 @@ class FaceHard80:
         self.vldam = 0.0
         self.vhdam = 0.0
         self.vhol = 0.0
+        self.vebl = 0.0
         self.thkthn = 0
         self.vr = 0.0
         self.vrpr = -1.0
@@ -141,8 +142,15 @@ class FaceHard80:
             self.softqpmax = 1.0
 
     def apply_projectile(self, proj):
-        self.nation = proj.nation
-        for k, v in proj.props.asdict().items():
+        if hasattr(proj, 'props'):
+            self.nation = proj.nation
+            props_dict = proj.props.asdict()
+        else:
+            # Fallback for old integer-based lookup if still used anywhere
+            from facehard.projectiles.projectiles import get_proj_data
+            props_dict = get_proj_data(self.nation, proj)
+
+        for k, v in props_dict.items():
             setattr(self, k, v)
         self.hard = self.apcap
         self.caphdrmv = 0
@@ -325,8 +333,8 @@ class FaceHard80:
             self.vhshatmax
         )
         
-        if self.pnl == self.pni and self.critagl != 0:
-            self.vitru = -1
+        if self.pnl == self.pni and self.polmod == self.poimod:
+            self.vitru = self.vltru
         else:
             self.vitru = int(
                 (self.teff * self.mo / (self.penconst * self.pni * self.poimod)) ** VXP
@@ -341,6 +349,7 @@ class FaceHard80:
         self.vhol = self.vhtru if self.shat == 0 else self.vhshat
         self.vhdam = self.vhol
         self.vldam = self.vlmt
+        self.vebl = self.vitru if self.shat == 0 else self.vlmt
         
         #  Deflection and Damage
         deflec = deflection_logic(

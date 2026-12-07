@@ -29,7 +29,13 @@ from facehard.projectiles.props.ru import (
 )
 
 
+from facehard.constants import Nation
+
 def get_proj_data(nation, proj):
+    # Handle Enum for nation if passed
+    if hasattr(nation, 'value'):
+        nation = nation.value
+
     #  Mapping of (nation, proj) to structured ProjectileProps objects
     mapping = {
         #  US

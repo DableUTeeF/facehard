@@ -1,6 +1,6 @@
 from ..types import Projectile
 from ..constants import Nation
-from .props import ger, it, us, br, jp, fr
+from .props import ger, it, us, br, jp, fr, get_proj_data as _get_proj_data
 
 
 class Temporary:
@@ -381,3 +381,7 @@ class Temporary:
             introduction_year=1944,
             nation=Nation.US,
         )
+
+
+def get_proj_data(nation, proj_id):
+    return _get_proj_data(nation, proj_id)

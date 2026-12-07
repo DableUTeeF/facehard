@@ -2,7 +2,7 @@ import sys
 import os
 sys.path.append('/home/palm/PycharmProjects/facehard')
 
-from facehard.projectiles.props.projectiles import get_proj_data as get_new
+from facehard.projectiles.props import get_proj_data as get_new
 from facehard.oldproj import get_proj_data as get_old
 
 def compare_dicts(d1, d2, label):

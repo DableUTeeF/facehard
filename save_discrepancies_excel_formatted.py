@@ -4,7 +4,7 @@ import math
 import re
 import pandas as pd
 from openpyxl.styles import Font
-from facehard.calculations import find_thickness, get_shell_params
+from facehard.projectiles.projectiles import Temporary
 from facehard.constants import Nation, Projectiles, Armor, LimitType, Projectile
 from main import FaceHard80
 from utils.navweaps_parser import get_table_names, get_penetration_data, PenetrationData, RangePenetrations
@@ -27,80 +27,80 @@ def get_color(val):
         return "A00000"  # Dark Red
 
 def get_proj_enum(nation, table_name):
-    #  Mapping table names to ProjectileProps enums based on Projectiles.Temporary (3rd order nesting)
+    #  Mapping table names to ProjectileProps enums based on Temporary (3rd order nesting)
     proj_mapper = {
         # Germany
-        '11.1"/52 gun': Projectiles.Temporary.GR._11_1_IN_52_GERMAN,
-        '11.1"/54 gun': Projectiles.Temporary.GR._11_1_IN_54_GERMAN,
-        '15"/47 gun': Projectiles.Temporary.GR._15_IN_47_GERMAN,
-        '16"/52 gun': Projectiles.Temporary.GR._16_IN_52_GERMAN,
-        '5.9"/55 gun': Projectiles.Temporary.GR._5_9_IN_55_GERMAN,
-        '5.9"/60 gun': Projectiles.Temporary.GR._5_9_IN_60_GERMAN,
-        '8"/60 gun': Projectiles.Temporary.GR._8_IN_60_GERMAN,
+        '11.1"/52 gun': Temporary.GR._11_1_IN_52_GERMAN,
+        '11.1"/54 gun': Temporary.GR._11_1_IN_54_GERMAN,
+        '15"/47 gun': Temporary.GR._15_IN_47_GERMAN,
+        '16"/52 gun': Temporary.GR._16_IN_52_GERMAN,
+        '5.9"/55 gun': Temporary.GR._5_9_IN_55_GERMAN,
+        '5.9"/60 gun': Temporary.GR._5_9_IN_60_GERMAN,
+        '8"/60 gun': Temporary.GR._8_IN_60_GERMAN,
 
         # France
-        '12"/45 gun': Projectiles.Temporary.FR._12_IN_45_FRENCH,
-        '13"/50 gun': Projectiles.Temporary.FR._13_IN_50_FRENCH,
-        '13.4"/50 gun': Projectiles.Temporary.FR._13_4_IN_50_FRENCH,
-        '15"/45 gun, French shell': Projectiles.Temporary.FR._15_IN_45_FRENCH,
-        '15"/45 gun, French shell, Dunkerque powder bags': Projectiles.Temporary.FR._15_IN_45_FRENCH_DUNKERQUE,
-        '15"/45 gun, US shell and powder (1943)': Projectiles.Temporary.FR._15_IN_45_US_FOR_RICHELIEU,
+        '12"/45 gun': Temporary.FR._12_IN_45_FRENCH,
+        '13"/50 gun': Temporary.FR._13_IN_50_FRENCH,
+        '13.4"/50 gun': Temporary.FR._13_4_IN_50_FRENCH,
+        '15"/45 gun, French shell': Temporary.FR._15_IN_45_FRENCH,
+        '15"/45 gun, French shell, Dunkerque powder bags': Temporary.FR._15_IN_45_FRENCH_DUNKERQUE,
+        '15"/45 gun, US shell and powder (1943)': Temporary.FR._15_IN_45_US_FOR_RICHELIEU,
 
         # Britain
-        '14"/45 gun, Mk 1B': Projectiles.Temporary.BR._14_IN_45_BRITISH,
-        '15"/42 gun, Mk 13A': Projectiles.Temporary.BR._15_IN_42_BRITISH_MK13A,
-        '15"/42 gun, Mk 17B Cardonald': Projectiles.Temporary.BR._15_IN_42_BRITISH_CARDONALD,
-        '15"/42 gun, Mk 17B Non-Cardonald': Projectiles.Temporary.BR._15_IN_42_BRITISH_NON_CARDONALD,
-        '15"/42 gun, Mk 3A Greenboy': Projectiles.Temporary.BR._15_IN_42_BRITISH_GREENBOY,
-        '15"/42 gun, Mk 5A Blue Band': Projectiles.Temporary.BR._15_IN_42_BRITISH_BLUEBAND,
-        '16"/45 gun, Mk 1B': Projectiles.Temporary.BR._16_IN_45_BRITISH_MK1B,
-        '16/45 gun, Mk 2B': Projectiles.Temporary.BR._16_IN_45_BRITISH_MK2B,
-        '4.5"/45 gun, SAP': Projectiles.Temporary.BR._4_5_IN_45_BRITISH_SAP,
-        '4.7"/45 gun, SAP': Projectiles.Temporary.BR._4_7_IN_45_BRITISH_SAP,
-        '5.25"/50 gun, SAP': Projectiles.Temporary.BR._5_25_IN_50_BRITISH_SAP,
-        '5.5"/50 gun, CPC': Projectiles.Temporary.BR._5_5_IN_50_BRITISH_CPC,
-        '6"/50 gun, CPBC': Projectiles.Temporary.BR._6_IN_50_BRITISH_CPBC,
-        '8"/50 gun, Mk 1B SAPC': Projectiles.Temporary.BR._8_IN_50_BRITISH_SAPC,
-        '9.2"/47 gun, Mk 12B (1935-50)': Projectiles.Temporary.BR._9_2_IN_47_BRITISH,
+        '14"/45 gun, Mk 1B': Temporary.BR._14_IN_45_BRITISH,
+        '15"/42 gun, Mk 13A': Temporary.BR._15_IN_42_BRITISH_MK13A,
+        '15"/42 gun, Mk 17B Cardonald': Temporary.BR._15_IN_42_BRITISH_CARDONALD,
+        '15"/42 gun, Mk 17B Non-Cardonald': Temporary.BR._15_IN_42_BRITISH_NON_CARDONALD,
+        '15"/42 gun, Mk 3A Greenboy': Temporary.BR._15_IN_42_BRITISH_GREENBOY,
+        '15"/42 gun, Mk 5A Blue Band': Temporary.BR._15_IN_42_BRITISH_BLUEBAND,
+        '16"/45 gun, Mk 1B': Temporary.BR._16_IN_45_BRITISH_MK1B,
+        '16/45 gun, Mk 2B': Temporary.BR._16_IN_45_BRITISH_MK2B,
+        '4.5"/45 gun, SAP': Temporary.BR._4_5_IN_45_BRITISH_SAP,
+        '4.7"/45 gun, SAP': Temporary.BR._4_7_IN_45_BRITISH_SAP,
+        '5.25"/50 gun, SAP': Temporary.BR._5_25_IN_50_BRITISH_SAP,
+        '5.5"/50 gun, CPC': Temporary.BR._5_5_IN_50_BRITISH_CPC,
+        '6"/50 gun, CPBC': Temporary.BR._6_IN_50_BRITISH_CPBC,
+        '8"/50 gun, Mk 1B SAPC': Temporary.BR._8_IN_50_BRITISH_SAPC,
+        '9.2"/47 gun, Mk 12B (1935-50)': Temporary.BR._9_2_IN_47_BRITISH,
 
         # Italy
-        '12.6"/44 gun': Projectiles.Temporary.IT._12_6_IN_44_ITALIAN,
-        '15"/50 gun': Projectiles.Temporary.IT._15_IN_50_ITALIAN,
+        '12.6"/44 gun': Temporary.IT._12_6_IN_44_ITALIAN,
+        '15"/50 gun': Temporary.IT._15_IN_50_ITALIAN,
 
         # Japan
-        '14"/45 gun, Type 91 AP (1931-45)': Projectiles.Temporary.JP._14_IN_45_JAPANESE,
-        '16.1"/45 gun, Type 91 AP (1931-45)': Projectiles.Temporary.JP._16_1_IN_45_JAPANESE,
-        '18.1"/45 gun, Type 91 AP (1937-45)': Projectiles.Temporary.JP._18_1_IN_45_JAPANESE,
-        '4.7"/45 gun, Mark 1 common (1920-45)': Projectiles.Temporary.JP._4_7_IN_45_JAPANESE_COMMON,
-        '5.5"/50 gun, Mark 1 mod 1 common (1915-45)': Projectiles.Temporary.JP._5_5_IN_50_JAPANESE_COMMON,
-        '6"/50 firing the 04 common (1905-45)': Projectiles.Temporary.JP._6_IN_50_JAPANESE_COMMON,
-        '6.1"/60 gun, Type 91 AP (1931-45)': Projectiles.Temporary.JP._6_1_IN_60_JAPANESE,
-        '8"/50 gun, Type 91 AP (1936-45)': Projectiles.Temporary.JP._8_IN_50_JAPANESE,
+        '14"/45 gun, Type 91 AP (1931-45)': Temporary.JP._14_IN_45_JAPANESE,
+        '16.1"/45 gun, Type 91 AP (1931-45)': Temporary.JP._16_1_IN_45_JAPANESE,
+        '18.1"/45 gun, Type 91 AP (1937-45)': Temporary.JP._18_1_IN_45_JAPANESE,
+        '4.7"/45 gun, Mark 1 common (1920-45)': Temporary.JP._4_7_IN_45_JAPANESE_COMMON,
+        '5.5"/50 gun, Mark 1 mod 1 common (1915-45)': Temporary.JP._5_5_IN_50_JAPANESE_COMMON,
+        '6"/50 firing the 04 common (1905-45)': Temporary.JP._6_IN_50_JAPANESE_COMMON,
+        '6.1"/60 gun, Type 91 AP (1931-45)': Temporary.JP._6_1_IN_60_JAPANESE,
+        '8"/50 gun, Type 91 AP (1936-45)': Temporary.JP._8_IN_50_JAPANESE,
 
         # United States
-        '12"/50 gun, Mk 15 Mod 6 (Midvale Unbreakable, 1916-45)': Projectiles.Temporary.US._12_IN_50_US_MIDVALE,
-        '12"/50 gun, Mk 18-1 (1944-47, Alaska class)': Projectiles.Temporary.US._12_IN_50_US_MK18,
-        '14"/45 gun, Mk 16 1-6 (1937-44)': Projectiles.Temporary.US._14_IN_45_US_MK16_EARLY,
-        '14"/45 gun, Mk 16 7-11 (1944-46)': Projectiles.Temporary.US._14_IN_45_US_MK16_LATE,
-        '14"/45 gun, Mk 20-1 (1943-45, New York class)': Projectiles.Temporary.US._14_IN_45_US_MK20,
-        '14"/50 gun, Mk 16 1-6 (1937-44)': Projectiles.Temporary.US._14_IN_50_US_MK16_EARLY,
-        '14"/50 gun, Mk 16 7-11 (1944-46)': Projectiles.Temporary.US._14_IN_50_US_MK16_LATE,
-        '16"/45 gun, Mk 5 1-4 (1939-44)': Projectiles.Temporary.US._16_IN_45_US_MK5_EARLY,
-        '16"/45 gun, Mk 5 5-5 (1945-46)': Projectiles.Temporary.US._16_IN_45_US_MK5_LATE,
-        '16"/45 gun, Mk 8 1-5 (1939-44)': Projectiles.Temporary.US._16_IN_45_US_MK8_EARLY,
-        '16"/45 gun, Mk 8 6-8 (1945-47)': Projectiles.Temporary.US._16_IN_45_US_MK8_LATE,
-        '16"/50 gun, Mk 8 1-5 (1943-44)': Projectiles.Temporary.US._16_IN_50_US_MK8_EARLY,
-        '16"/50 gun, Mk 8 6-8 (1945-92)': Projectiles.Temporary.US._16_IN_50_US_MK8_LATE,
-        '5"/38 gun, MK38 base-fuzed special common projectile (1940-60)': Projectiles.Temporary.US._5_IN_38_US_SPECIAL_COMMON,
-        '5"/51 gun, Mk 15 base-fuzed common projectile (1905 to 1950)': Projectiles.Temporary.US._5_IN_51_US_COMMON,
-        '6"/47 gun, Mk 35 1-8 (1941-43)': Projectiles.Temporary.US._6_IN_47_US_MK35_EARLY,
-        '6"/47 gun, Mk 35 9-11 (1943-80)': Projectiles.Temporary.US._6_IN_47_US_MK35_LATE,
-        '6"/53 gun, Mk 27 1-6 hooded base-fuzed Special Common (1933-45)': Projectiles.Temporary.US._6_IN_53_US_SPECIAL_COMMON,
-        '8"/55 gun, Mk 15 Hard-Nose Special Common (1930-45)': Projectiles.Temporary.US._8_IN_55_US_SPECIAL_COMMON,
-        '8"/55 gun, Mk 19 1-3 (1938-45)': Projectiles.Temporary.US._8_IN_55_US_MK19_EARLY,
-        '8"/55 gun, Mk 19 4-6 (1940-45)': Projectiles.Temporary.US._8_IN_55_US_MK19_LATE,
-        '8"/55 gun, Mk 21 1-4 (1941-44)': Projectiles.Temporary.US._8_IN_55_US_MK21_EARLY,
-        '8"/55 gun, Mk 21-5 (1944-72)': Projectiles.Temporary.US._8_IN_55_US_MK21_LATE,
+        '12"/50 gun, Mk 15 Mod 6 (Midvale Unbreakable, 1916-45)': Temporary.US._12_IN_50_US_MIDVALE,
+        '12"/50 gun, Mk 18-1 (1944-47, Alaska class)': Temporary.US._12_IN_50_US_MK18,
+        '14"/45 gun, Mk 16 1-6 (1937-44)': Temporary.US._14_IN_45_US_MK16_EARLY,
+        '14"/45 gun, Mk 16 7-11 (1944-46)': Temporary.US._14_IN_45_US_MK16_LATE,
+        '14"/45 gun, Mk 20-1 (1943-45, New York class)': Temporary.US._14_IN_45_US_MK20,
+        '14"/50 gun, Mk 16 1-6 (1937-44)': Temporary.US._14_IN_50_US_MK16_EARLY,
+        '14"/50 gun, Mk 16 7-11 (1944-46)': Temporary.US._14_IN_50_US_MK16_LATE,
+        '16"/45 gun, Mk 5 1-4 (1939-44)': Temporary.US._16_IN_45_US_MK5_EARLY,
+        '16"/45 gun, Mk 5 5-5 (1945-46)': Temporary.US._16_IN_45_US_MK5_LATE,
+        '16"/45 gun, Mk 8 1-5 (1939-44)': Temporary.US._16_IN_45_US_MK8_EARLY,
+        '16"/45 gun, Mk 8 6-8 (1945-47)': Temporary.US._16_IN_45_US_MK8_LATE,
+        '16"/50 gun, Mk 8 1-5 (1943-44)': Temporary.US._16_IN_50_US_MK8_EARLY,
+        '16"/50 gun, Mk 8 6-8 (1945-92)': Temporary.US._16_IN_50_US_MK8_LATE,
+        '5"/38 gun, MK38 base-fuzed special common projectile (1940-60)': Temporary.US._5_IN_38_US_SPECIAL_COMMON,
+        '5"/51 gun, Mk 15 base-fuzed common projectile (1905 to 1950)': Temporary.US._5_IN_51_US_COMMON,
+        '6"/47 gun, Mk 35 1-8 (1941-43)': Temporary.US._6_IN_47_US_MK35_EARLY,
+        '6"/47 gun, Mk 35 9-11 (1943-80)': Temporary.US._6_IN_47_US_MK35_LATE,
+        '6"/53 gun, Mk 27 1-6 hooded base-fuzed Special Common (1933-45)': Temporary.US._6_IN_53_US_SPECIAL_COMMON,
+        '8"/55 gun, Mk 15 Hard-Nose Special Common (1930-45)': Temporary.US._8_IN_55_US_SPECIAL_COMMON,
+        '8"/55 gun, Mk 19 1-3 (1938-45)': Temporary.US._8_IN_55_US_MK19_EARLY,
+        '8"/55 gun, Mk 19 4-6 (1940-45)': Temporary.US._8_IN_55_US_MK19_LATE,
+        '8"/55 gun, Mk 21 1-4 (1941-44)': Temporary.US._8_IN_55_US_MK21_EARLY,
+        '8"/55 gun, Mk 21-5 (1944-72)': Temporary.US._8_IN_55_US_MK21_LATE,
     }
 
     if table_name in proj_mapper:
@@ -269,8 +269,7 @@ def main():
                     res_vlmt = app.run_preset(
                         ta=mid,
                         armr=aid,
-                        nation=proj_enum.nation if hasattr(proj_enum, 'nation') else Nation[nation.upper() if nation != 'United_States' else 'US'].value,
-                        proj=int(proj_enum.id),
+                        proj=proj_enum,
                         d=d,
                         wt=wt,
                         ob=ob,
