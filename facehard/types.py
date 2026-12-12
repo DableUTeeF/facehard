@@ -35,8 +35,10 @@ class ProjectileProps:
 class Projectile:
     props: ProjectileProps
     name: str
-    introduction_year: int
+    diameter: int
     nation: int
+    weight_total: float
+    weight_body: float
 
 
 @dataclass(frozen=True)

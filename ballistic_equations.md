@@ -58,3 +58,47 @@ Where:
 - $VDF$: Velocity Decrease Factor (based on armor type and obliquity).
 - $SHAT_{mult}$: Additional shatter multiplier for thin plates or specific armor types.
 - $P_{NL\_shat}$: Shattered projectile penetration factor (usually 1.0).
+
+---
+
+### Exterior Ballistics (Jurens Code)
+
+The exterior ballistics engine (based on W. Jurens' 1983/1984 research) calculates the striking conditions ($V_s$ and angle of fall) at a given range through numerical integration of the equations of motion.
+
+#### 1. Equations of Motion
+
+The projectile's state is updated over small time intervals $\Delta t$ using a 4th-order Runge-Kutta-like integration:
+
+$$\Delta V_x = - R_h \cdot \Delta t$$
+$$\Delta V_y = - (R_v + g) \cdot \Delta t$$
+
+Where:
+- $R_h, R_v$: Horizontal and vertical components of air retardation.
+- $g$: Acceleration due to gravity (adjusted for altitude $y$): $g = 9.80445 - 3.0445 \times 10^{-6} \cdot y$.
+
+#### 2. Air Retardation ($R$)
+
+The retardation $R$ (deceleration) is calculated as:
+
+$$R = \frac{K_D \cdot \rho_{ratio} \cdot V^2}{C_{scaled}}$$
+
+Where:
+- $K_D$: Drag coefficient (interpolated from tables like GAVRE, KD2, etc., based on Mach number, corresponding to specific **Projectile Types**).
+- $\rho_{ratio}$: Air density ratio at altitude $y$ relative to standard sea level ($1.2225 \, \text{kg/m}^3$).
+- $C_{scaled}$: Scaled Ballistic Coefficient, where $C_{scaled} = C \cdot \text{divisor}$.
+    - $C = \frac{M}{i \cdot d^2}$ (M in kg, d in cm).
+    - $\text{divisor}$: Historical scaling factor (typically $4000$) used to align numerical drag tables with physical observations.
+    - $M$: Projectile mass (kg)
+    - $d$: Projectile caliber (cm)
+    - $i$: **Form Factor**, a dimensionless scalar representing the aerodynamic efficiency of the projectile relative to the reference drag table ($i = C_{d\_actual} / C_{d\_ref}$).
+        - $i \approx 1.0$: Matches the reference projectile assigned to the weapon in the research report (e.g., Projectile Type 2 for the Yamato).
+        - **Historical Baseline**: Historically, $i=1$ was defined relative to **Projectile Type 1** (a 2-CRH tangent-ogive shape). However, in modern research (like Jurens 2022), $i$ is relative to the *best-fit* reference **Projectile Type** (Type 1, 2, 7, or 8).
+        - $i$: Typically ranges from **0.9 to 1.1** when an appropriate reference function is chosen.
+        - Geometric approx: $i \approx \frac{2}{n} \sqrt{\frac{4n-1}{n}}$, where $n$ is the ogive radius in calibers (CRH).
+
+#### 3. Air Density Models
+
+The engine supports three historical density models:
+1. **US Pre-1945**: $\rho_{ratio} = 10^{-0.000045 \cdot y}$
+2. **British Standard**: $\rho_{ratio} = 0.1^{0.141 \cdot (y / 3048)}$
+3. **ICAO Standard**: Polynomial approximation for the standard atmosphere.
