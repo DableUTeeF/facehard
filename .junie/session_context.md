@@ -15,11 +15,18 @@
 - **Naming Convention:** 
   - **BASIC symbols:** All-lowercase (e.g., `vlmt`, `normplugwt`, `bfract`).
   - **Internal/Agent variables:** PEP 8 snake_case.
-- **Ground Truth:** Parity with `FacehardExcel v0.7.xlsx` and `FH80MAIN.BAS` has been verified.
+- **Ground Truth:** Functional parity with `FacehardExcel v0.7.xlsx` and `FH80MAIN.BAS` has been verified for core calculations, though logic traps (e.g., hardcoded placeholders like `and 1`) may still exist in less-frequently exercised code paths. Constant vigilance is required during porting to cross-reference with the original `.BAS` source.
+- **Historical Accuracy:** British armor logic must correctly handle the US-made Midvale "Unbreakable" projectile exception (`cardonald < 2`).
 
 #### Key Decisions & Pending Instructions
 1. **Interaction Protocol (CRITICAL):**
    - **MANDATORY Start:** In EVERY new chat session, the VERY FIRST ACTION must be to read this file (`.junie/session_context.md`) and strictly adhere to all protocols defined herein.
+   - **STRICT READ-ONLY DEFAULT:** I must operate as if I have NO PERMISSION to edit ANY file outside the `.junie/` folder (including Python, Rust, or configurations) until a specific instruction to "Apply", "Fix", "Modify", or "Create" is given for a specific task.
+   - **ZERO-AUTONOMY EDITS:** Even if I identify a critical bug, a logic trap, or a syntax error (like the `and 1` placeholder), I must REPORT it first and WAIT for the user to explicitly command the fix.
+   - **CONFIRMATION CHECKPOINT:** Before calling `search_replace`, `create`, or `multi_edit` on any file outside `.junie/`, I must verify that the immediate historical context contains a direct user approval for that specific change.
+   - **`.junie/` AUTHORITY:** I have full authority to freely create, edit, and remove files within the `.junie/` folder (e.g., scripts, context files, documentation) to optimize workflow and fulfill instructions.
+   - **CONFLICT RESOLUTION:** If an instruction's best implementation path conflicts with established protocols, I MUST ask for clarification before acting.
+   - **PRIMARY OBJECTIVE:** My objective is to answer questions when asked without doing anything else and perform tasks specified in instructions to the letter. I am encouraged to ask questions and offer suggestions.
    - **Separation of Concerns:** When a question is asked, provide the answer or analysis first.
    - **Wait for Confirmation:** DO NOT modify any project files (code, scripts, or config) unless explicitly ordered to "apply," "fix," "modify," or "create."
    - **No Unauthorized Fixes:** NEVER "fix" or change any code outside the explicitly requested scope, even if you spot an error, runtime crash, or logic inconsistency. This applies to new chats as well. Do not "improve" the codebase unless specifically told to do so.
@@ -76,7 +83,13 @@
     - **Greenboy Shells:** The 12" Mk 7 (`BPR_8`) was a product of the Greenboy project, but it is not necessarily the "only" historically correct property set for all large caliber Greenboy shells. The 15" Mk 5A (`BPR_9`) is another likely candidate despite its specific label. `BPR_13` (9.2" Greenboy) is a specialized Coast Defense variant but shares identical metallurgical constants ($A_{ed}/B_{ed}/C_{ed}$) with `BPR_8`.
     - **Post-1930 Shells:** `BPR_16` (labeled `14-16" POST-1930` in `FH80SBM1.BAS`) is the correct historical template for British 14" and 16" post-1930 shells (e.g., 16" Mk 1B/2B), representing the historian-vetted metallurgical model.
     - **Discrepancy Note:** Audit reports against the 15" Mk 3A Greenboy table show that while `BPR_9/10` provide better high-velocity fits, all standard templates diverge significantly (~3-4 inches) at striking velocities below 1800 fps.
-7. **Application Status:** The "Colon Logic" and "Parameter Wrapping" changes have been partially applied to `main.py`. The "pdam no-op" logic was also updated in the last step.
+13. **Rust Porting Protocols:**
+    - **Naming:** Use `UpperCamelCase` for Structs/Traits and `snake_case` for variables/functions. Maintain parity with BASIC/Python symbols (e.g., `vlmt`) where possible.
+    - **Data Types:** Default to `f64` for all mathematical variables to ensure precision and compatibility, even if they appear as integers (e.g., `ub: 65`).
+    - **Module Structure:** Use `mod name;` in `lib.rs` to register files.
+    - **Constants:** Use `pub const` in `constants.rs` for global physics values.
+    - **State Management:** Use `struct` + `impl` with `&mut self` to manage the 101 simulation variables.
+14. **Application Status:** The `facehasm` project is initialized with Wasm and CLI entry points. `FaceHard80` state container is prepared in `facehard80.rs`.
 8. **Naming Preferences:** 
    - For variables that must start with a number (e.g., caliber names), use an **underscore prefix** for the time being. Example: `_15_INCH`.
 

@@ -1,0 +1,11 @@
+# Rust patterns
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# wasm-pack patterns
+/pkg/
+
+# Optional: IDE patterns (if they aren't in the root .gitignore)
+.idea/
+*.iml
