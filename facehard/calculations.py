@@ -738,7 +738,8 @@ def shatter_logic(
     caphd,
     nsdamagl,
     vs,
-    obrad
+    obrad,
+    cardonald
 ):
     #  FH80MAIN.BAS lines 500+
     shat = 0
@@ -757,7 +758,7 @@ def shatter_logic(
         shat = 1
         
     if shat == 1:
-        if hard == 1 and ((softshat == 2 and 1) or softshat == 1) and ob <= 20.0:
+        if hard == 1 and ((softshat == 2 and cardonald < 2) or softshat == 1) and ob <= 20.0:
             nsshat = 1
         elif hard == -1 and softshat == 0 and ob <= 20.0:
             nsshat = 4

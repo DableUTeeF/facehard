@@ -1,0 +1,16 @@
+[package]
+name = "facehasm"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+# Add math dependencies if needed, e.g., nalgebra or libm for no-std
+# but standard f64 math usually suffices.
+
+[dev-dependencies]
+# For testing
+wasm-bindgen-test = "0.3"

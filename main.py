@@ -22,7 +22,7 @@ class FaceHard80:
         self.pentp = 0
         self.q = 1.0
         self.qdam = 1.0
-        self.ub = 65
+        self.ub = 65  # AVERAGE FRACTIONAL THICKNESS OF PLATE'S UNHARDENED BACK LAYER
         self.cartwl = 0
         self.cmpnd = 0
         self.softshat = 0
@@ -116,6 +116,7 @@ class FaceHard80:
         self.mo = 1.0
         self.mshat = 1.0
         self.caphd = 0.0
+        self.cardonald = 0
 
     def apply_armor(self, armor_type, ta):
         self.armr = armor_type
@@ -183,7 +184,18 @@ class FaceHard80:
         self.mo, self.mshat = calc_m_mshat(self.ob, M, MS)
         
         #  FH80MAIN.BAS lines 500+ (Shatter Determination)
-        self.shat, self.nsshat = shatter_logic(self.hard, self.ob, self.softshat, self.ta, self.d, self.caphd, self.nsdamagl, self.vs, self.obrad)
+        self.shat, self.nsshat = shatter_logic(
+            self.hard,
+            self.ob,
+            self.softshat,
+            self.ta,
+            self.d,
+            self.caphd,
+            self.nsdamagl,
+            self.vs,
+            self.obrad,
+            self.cardonald,
+        )
         
         if self.shat == 1:
             self.cart = 0
