@@ -82,15 +82,15 @@ if __name__ == '__main__':
     #     if len(diffs) > 0:
     #         print(bpr, n.description, sum(diffs) / len(diffs))
     print('', end='')
-    # projectile = Temporary.BR._15_IN_42_BRITISH_GREENBOY
-    projectile = Projectile(
-        br.BPR_9,
-        name='15"/42 gun, Mk 3A Greenboy',
-        nation=Nation.BRITAIN,
-        diameter=15,
-        weight_total=1910,
-        weight_body=1680,
-    )
+    projectile = Temporary.BR._15_IN_42_BRITISH_GREENBOY
+    # projectile = Projectile(
+    #     br.BPR_9,
+    #     name='15"/42 gun, Mk 3A Greenboy',
+    #     nation=Nation.BRITAIN,
+    #     diameter=15,
+    #     weight_total=1910,
+    #     weight_body=1680,
+    # )
 
     table_name = projectile.name
     data = get_penetration_data(table_name)

@@ -10,7 +10,7 @@ pub const MS: [f64; 18] = [
 
 
 //  Conversions and Constants
-pub const RAD: f64 = 57.29578;
+pub const RAD_TO_DEG: f64 = 57.29578;
 pub const DEG_TO_RAD: f64 = 0.01745329237161969;
 
 

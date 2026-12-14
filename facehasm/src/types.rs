@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 pub struct ArmorProps {
     /*
     '* PARAMETERS FOR SELECTED ARMOR TYPE: *
@@ -331,5 +329,34 @@ impl Projectile{
             d,
             ..Self::default()
         }
+    }
+}
+
+#[derive(Default, Clone)]
+pub struct DragTable {
+    pub name: &'static str,
+    pub data: &'static[[f64;2]],
+}
+impl DragTable {
+    pub fn get_kd(self, mach: f64) -> f64 {
+        if self.data.len() == 0 {
+            return 0.0;
+        }
+        if mach <= self.data[0][0] {
+            return self.data[0][1];
+        }
+        if mach >= self.data.last().unwrap()[0] {
+            return self.data.last().unwrap()[1];
+        }
+
+        // Linear interpolation
+        for i in 0..=self.data.len() - 1 {
+            let m1k1 = self.data[i];
+            let m2k2 = self.data[i + 1];
+            if m1k1[0] <= mach && mach <= m2k2[0] {
+                return m1k1[1] + (mach - m1k1[0]) * (m2k2[1] - m1k1[1]) / (m2k2[0] - m1k1[0]);
+            }
+        }
+        self.data.last().unwrap()[1]
     }
 }

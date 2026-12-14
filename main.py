@@ -534,7 +534,7 @@ if __name__ == "__main__":
         d=15.0,
         wt=1910,
         ob=2,
-        vs=2263,
-        wb=1680,
+        vs=2342,
+        # wb=1680,
     )
-    print(x)
+    print(app.vlmt, app.vebl)
