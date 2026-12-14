@@ -242,6 +242,7 @@ class FaceHard80:
         self.penconst = 1.9822e-06 * self.d * self.sc * den
         
         #  FH80MAIN.BAS line 760+ (OBCRIT / CRTAPR)
+        # todo: crtapr
         if self.critagl <= 0:
             self.crtapr = 0.0
         else:
