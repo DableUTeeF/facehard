@@ -1,60 +1,17 @@
+use std::any::Any;
 use wasm_bindgen::prelude::*;
-use crate::calculations::{calc_m_mshat, calc_sc, shatter_logic};
-use crate::constants::{DEG_TO_RAD, VDFBRK, M, MS};
-
-#[derive(Default)]
-pub struct ArmorProps{
-    pub harveyize: bool,
-    pub q: f64,
-    pub ub: f64,
-    pub cartwl: i32,
-    pub cmpnd: i32,
-    pub softshat: i32,
-    pub thkthn: i32,
-    pub thnchl: i32,
-}
-
-impl ArmorProps {
-    pub fn new(harveyize: bool, q: f64, ub: f64, cartwl: i32, cmpnd: i32, softshat: i32, thkthn: i32, thnchl: i32) -> Self{
-        Self{
-            harveyize,
-            q,
-            ub,
-            cartwl,
-            cmpnd,
-            softshat,
-            thkthn,
-            thnchl,
-        }
-    }
-}
-
-#[derive(Default)]
-pub struct Armor{
-    pub props: ArmorProps
-}
+use crate::calculations::{calc_m_mshat, calc_sc, calc_vdf, damage_logic, deflection_logic, modify_vdf, plug_calc, post_impact_calc, promod_calc, shatter_logic, shtrmult_select};
+use crate::constants::{DEG_TO_RAD, VDFBRK, M, MS, VXP};
+use crate::types::{Armor, Projectile};
 
 //#[wasm_bindgen]
 #[derive(Default)]
 pub struct FaceHard80 {
     pub nation: i32,
-    pub proj: i32,
+    pub proj: Projectile,
     pub armr: Armor,
     pub sc: f64,
-    pub d: f64,
     pub pentp: i32,
-    pub q: f64,
-    pub qdam: f64,
-    pub ub: f64,  // AVERAGE FRACTIONAL THICKNESS OF PLATE'S UNHARDENED BACK LAYER. In percent so why not use 0.65 or something is beyond me.
-    pub cartwl: i32,
-    pub cmpnd: i32,
-    pub softshat: i32,
-    pub thnchl: i32,
-    pub ta: f64,
-    pub tpcal: f64,
-    pub thin: f64,
-    pub truthin: f64,
-    pub td: f64,
     pub shat: i32,
     pub cart: i32,
     pub vs: f64,
@@ -66,43 +23,25 @@ pub struct FaceHard80 {
     pub vlshat: f64,
     pub vltru: f64,
     pub vitru: f64,
+    pub vhtru: f64,
     pub normplugwt: f64,
     pub deltaplugwt: f64,
     pub totplugwt: f64,
-    pub apcap: i32,
-    pub ltcase: i32,
-    pub plim: f64,
-    pub pdam: f64,
-    pub ald: f64,
-    pub bld: f64,
-    pub cld: f64,
-    pub aed: i32,
-    pub bed: i32,
-    pub ced: i32,
     pub brk: i32,
     pub nsbrk: i32,
     pub bdydm: i32,
-    pub bend: i32,
-    pub wt: f64,
-    pub wb: f64,
     pub vhshat: f64,
     pub penflg: i32,
     pub vldam: f64,
     pub vhdam: f64,
     pub vhol: f64,
     pub vebl: f64,
-    pub thkthn: i32,
     pub vr: f64,
     pub vrpr: f64,
     pub vrshatns: f64,
-    pub shatres: i32,
-    pub critagl: f64,
-    pub nsdamagl: f64,
-    pub braak: i32,
     pub vdfusedpr: f64,
     pub shatvdfpr: f64,
     pub nsshat: i32,
-    pub hard: i32,
     pub ob45: f64,
     pub sncsmax: f64,
     pub vlexrev: f64,
@@ -132,30 +71,17 @@ pub struct FaceHard80 {
     pub pnlpr: f64,
     pub pnlshat: f64,
     pub pshmax: f64,
-    pub softqpmax: f64,
     pub vltruwk: f64,
     pub swapflg: i32,
-    pub teff: f64,
     pub mo: f64,
     pub mshat: f64,
-    pub caphd: f64,
-    pub caphdrmv: f64,
-    pub caphdloss: f64,
-    pub cardonald: i32,
+    pub crtapr: f64,
+    pub obdf: f64,
 }
 
 impl FaceHard80 {
     pub fn default() -> Self {
         Self {
-            q: 1.0,
-            qdam: 1.0,
-            ub: 65.,
-            apcap: 2,
-            plim: 1.0,
-            pdam: 1.0,
-            aed: -1,
-            bed: -1,
-            ced: -1,
             vrpr: -1.0,
             vdfusedpr: 0.1,
             shatvdfpr: 0.2,
@@ -171,38 +97,319 @@ impl FaceHard80 {
             pnlpr: 1.0,
             pnlshat: 1.0,
             pshmax: 1.0,
-            softqpmax: 1.0,
             mo: 1.0,
             mshat: 1.0,
             ..Default::default()
         }
     }
 
-    pub fn set_armor(&mut self, thickness: f64, hardness: f64, harveyize: bool) {
-
+    pub fn set_armor(&mut self, armr: Armor) {
+        self.armr = armr;
+    }
+    pub fn set_projectile(&mut self, proj: Projectile) {
+        self.proj = proj;
     }
 
-    pub fn calculate(&mut self){
+    pub fn calculate(&mut self) -> f64 {
+        //  Exact calculation sequence from FH80MAIN.BAS version 8.0
         self.obrad = self.ob * DEG_TO_RAD;
-        self.sc = calc_sc(self.ub, self.d, self.armr.props.harveyize);
+        self.sc = calc_sc(self.armr.ub, self.proj.d, self.armr.props.harveyize);
 
         //  FH80MAIN.BAS lines 440+ (Shatter/Deflection Init)
         self.sncsmax = 0.5;  //  Approx for sin(45)*cos(45)
 
-        // Cap head loss logic for capped Jap Type 88/91/1 proj
-        if self.caphd == 2.0 && self.caphdrmv == 1.0{
-            self.caphdloss = 0.045;
+        //  Cap head loss logic for capped Jap Type 88/91/1 proj
+        if self.proj.props.caphd == 2 && self.proj.caphdrmv == 1 {
+            self.proj.caphdloss = 0.045;
             if self.ob >= 45.0 {
-                self.caphdloss = self.caphdloss * (2. * (self.ob - 45.0) * DEG_TO_RAD).cos().powf(2.);
+                self.proj.caphdloss = self.proj.caphdloss * (2.0 * (self.ob - 45.0) * DEG_TO_RAD).cos().powi(2);
             }
-        }
-        else {
-            self.caphdloss = 0.0
+        } else {
+            self.proj.caphdloss = 0.0;
         }
         (self.mo, self.mshat) = calc_m_mshat(self.ob, &M, &MS);
 
         //  FH80MAIN.BAS lines 500+ (Shatter Determination)
-        (self.shat, self.nsshat) = shatter_logic(self.hard, self.ob, self.softshat, self.ta, self.d, self.caphd, self.nsdamagl, self.vs, self.obrad, self.cardonald)
+        (self.shat, self.nsshat) = shatter_logic(
+            self.proj.hard,
+            self.ob,
+            self.armr.props.softshat,
+            self.armr.ta,
+            self.proj.d,
+            self.proj.props.caphd,
+            self.proj.props.nsdamagl,
+            self.vs,
+            self.obrad,
+            self.proj.props.cardonald,
+        );
+
+        if self.shat == 1 {
+            self.cart = 0;
+        } else {
+            self.cart = self.armr.props.cartwl;
+        }
+
+        //  FH80MAIN.BAS lines 650+ (Penetration Quality Bonuses)
+        let mut pplus = 0.0;
+        if self.armr.props.cmpnd {
+            if self.proj.props.shatres == 2 {
+                pplus = 0.0;
+            } else if self.proj.props.braak == 2 {
+                pplus = 0.1;
+            } else if self.proj.props.bend == 2 {
+                pplus = 0.1;
+            } else {
+                pplus = 0.2;
+            }
+        } else if self.armr.thnchl {
+            if self.proj.props.shatres == 2 {
+                pplus = 0.0;
+            } else if self.proj.props.braak == 2 {
+                pplus = 0.0;
+            } else if self.proj.props.bend == 2 {
+                pplus = 0.0;
+            } else {
+                pplus = 0.1;
+            }
+        }
+
+        self.pnl = self.proj.props.plim - self.proj.caphdloss;
+        if self.pnl < 1.0 {
+            self.pnl += pplus;
+            let maxplm = if self.proj.hard.abs() == 1 { self.armr.softqpmax } else { 1.0 };
+            if self.pnl > maxplm {
+                self.pnl = maxplm;
+            }
+        }
+
+        self.pni = self.proj.props.pdam - self.proj.caphdloss;
+        if self.pni > 0.0 && self.pni < 1.0 {
+            self.pni += pplus;
+        }
+        if self.pni > self.pnl {
+            self.pni = self.pnl;
+        } else if self.pni < 0.0 {
+            self.pni = self.pnl;
+        }
+
+        let den = (self.proj.wt / self.proj.d.powi(3)).powf(0.2);
+        self.penconst = 1.9822e-06 * self.proj.d * self.sc * den;
+
+        //  FH80MAIN.BAS line 760+ (OBCRIT / CRTAPR)
+        if self.proj.props.critagl <= 0.0 {
+            self.crtapr = 0.0;
+        } else {
+            self.crtapr = self.proj.props.critagl;
+        }
+
+        if self.proj.props.critagl > 0.0 && self.armr.props.cmpnd && self.proj.props.shatres < 2 {
+            self.crtapr = self.proj.props.critagl + 10.0;
+        }
+        if self.proj.props.critagl > 0.0 && self.armr.thnchl{
+            if self.proj.props.braak != 2 && self.proj.props.shatres != 2 {
+                self.crtapr = self.proj.props.critagl + 5.0;
+            }
+        }
+
+        if self.proj.props.bend == 1 {
+            self.obcrit = self.proj.props.critagl.abs();
+            if (self.armr.props.softshat == 0 || self.cart > 0) && !self.armr.thnchl {
+                self.obcrit += if self.armr.props.cmpnd { 12.0 } else { 6.0 };
+            }
+        } else {
+            self.obcrit = -1.0;
+        }
+
+        //  FH80SBM1.BAS: SUB PROJQMODS
+        let tcal = self.armr.teff / self.proj.d;
+        (self.polmod, self.poimod) = promod_calc(
+            self.ob,
+            tcal,
+            self.proj.props.ltcase,
+            self.proj.props.ald,
+            self.proj.props.bld,
+            self.proj.props.cld,
+            self.proj.props.aed,
+            self.proj.props.bed,
+            self.proj.props.ced,
+        );
+
+        //  FH80MAIN.BAS lines 800+ (PNLPR, VITRU)
+        if (self.pnl < 1.0 && self.proj.hard > 1) || self.proj.hard == 0 {
+            self.pnlpr = 1.0;
+        } else if self.proj.hard.abs() == 1 {
+            self.pnlpr = self.armr.softqpmax;
+        } else {
+            self.pnlpr = self.pnl;
+        }
+
+        if self.pnl > self.pnlpr {
+            self.pnl = self.pnlpr;
+        }
+
+        //  NBL and Limits
+        self.vlnd = (self.armr.teff * self.mo / (self.penconst * self.pnlpr)).powf(VXP).trunc();
+        let vltru = (self.armr.teff * self.mo / (self.penconst * self.pnl * self.polmod)).powf(VXP);
+        self.vltruwk = vltru;
+        if self.proj.props.plim < 0.85 {
+            self.vltruwk = (self.mshat / self.mo).powf(VXP) * vltru;
+            if (self.armr.props.softshat != 1 && !self.armr.props.cmpnd && !self.armr.thnchl)
+                || (self.armr.props.cmpnd && pplus < 0.2)
+                || (self.armr.thnchl && pplus < 0.1)
+            {
+                self.swapflg = 1;
+            }
+        }
+
+        self.vltru = vltru.trunc();
+        if (self.vltru - self.vlnd).abs() <= 1.0 {
+            self.vltru = self.vlnd;
+        }
+
+        (self.vdfstd, self.vdfused, self.vdfbnd) = calc_vdf(
+            self.armr.props.thkthn,
+            self.proj.props.braak,
+            self.proj.props.ltcase,
+            self.proj.hard,
+            self.armr.props.harveyize,
+            self.proj.props.bend,
+            self.proj.props.cardonald,
+            self.ob,
+            0.1,
+        );
+
+        let shatmult = shtrmult_select(
+            self.armr.props.harveyize,
+            self.armr.ta,
+            self.armr.props.softshat,
+            self.proj.hard,
+            self.nsshat,
+            self.ob,
+        );
+
+        if self.ob <= 45.0 {
+            self.shatvdf = 1.0 / (1.0 - self.vdfstd);
+        } else {
+            self.shatvdf = 1.0 / (1.0 - (self.vdfstd * (2.0 * (self.ob - 45.0) * DEG_TO_RAD).cos().powi(8)));
+        }
+
+        self.vhshatmax = (self.armr.teff * shatmult * self.mshat / (self.penconst * 1.0)).powf(VXP).trunc();
+        self.vlshatmax = (self.shatvdf * self.vhshatmax).trunc();
+        self.vhshat = (self.armr.teff * shatmult * self.mshat / (self.penconst * self.pnlshat)).powf(VXP).trunc();
+        if (self.vhshat - self.vhshatmax).abs() <= 1.0 {
+            self.vhshat = self.vhshatmax;
+        }
+        self.vlshat = (self.shatvdf * self.vhshat).trunc();
+
+        (self.vhtru, self.vhnd, self.vhshat, self.vhshatmax, self.vdfusedpr, self.shatvdfpr) = modify_vdf(
+            self.armr.props.harveyize,
+            self.armr.ta,
+            VDFBRK,
+            self.vdfstd,
+            self.vdfbnd,
+            self.vdfused,
+            self.vltru,
+            self.vlnd,
+            self.vlshat,
+            self.vlshatmax,
+            self.shatvdf,
+            self.proj.props.plim,
+            self.armr.ub,
+            self.cart,
+            self.armr.props.softshat,
+            self.vltruwk,
+            self.swapflg,
+            self.vhshat,
+            self.vhshatmax,
+        );
+
+        if self.pnl == self.pni && self.polmod == self.poimod {
+            self.vitru = self.vltru;
+        } else {
+            self.vitru = (self.armr.teff * self.mo / (self.penconst * self.pni * self.poimod)).powf(VXP).trunc();
+            if self.vitru < self.vltru {
+                self.vitru = self.vltru;
+            }
+        }
+
+        self.vscrit = (self.vhshat / (1.0 - 0.83 * self.vdfstd)).trunc();
+
+        //  Final Limits Selection for CLI
+        self.vlmt = if self.shat == 0 { self.vltru } else { self.vlshat };
+        self.vhol = if self.shat == 0 { self.vhtru } else { self.vhshat };
+        self.vhdam = self.vhol;
+        self.vldam = self.vlmt;
+        self.vebl = if self.shat == 0 { self.vitru } else { self.vlmt };
+
+        //  Deflection and Damage
+        (self.ex, self.exrad, self.obdf, self.penflg) = deflection_logic(
+            self.ob,
+            self.vs,
+            self.vhol,
+            self.vlmt,
+            10.0,
+            self.shat,
+            self.proj.hard,
+            self.vhshat,
+            self.vlshat,
+        );
+
+        (self.nsbrk, self.brk, self.bdydm) = damage_logic(
+            self.vs,
+            self.vhol,
+            self.vlmt,
+            self.ob,
+            self.armr.props.cmpnd,
+            self.shat,
+            self.armr.props.softshat,
+            self.crvflag,
+            self.proj.props.plim,
+            self.proj.props.pdam,
+            self.proj.props.cardonald,
+            self.proj.props.bend,
+        );
+
+        (self.normplugwt, self.deltaplugwt, self.totplugwt) = plug_calc(
+            self.shat,
+            self.cart,
+            self.armr.ta,
+            self.proj.d,
+            self.obrad,
+            self.vs,
+            self.vlmt,
+            self.vlshat,
+            self.vltru,
+            self.armr.tpcal,
+            self.armr.thin,
+            self.armr.truthin,
+        );
+
+        (_, _, _, _, self.vrshatns, self.vrpr, _, _) = post_impact_calc(
+            self.vs,
+            self.vhdam,
+            self.vldam,
+            self.proj.wb,
+            self.normplugwt,
+            self.deltaplugwt,
+            self.obrad,
+            self.exrad,
+            self.shat,
+            self.vdfusedpr,
+            self.shatvdfpr,
+            self.nsbrk,
+            self.brk,
+        );
+
+        self.vlmt
+    }
+
+    pub fn run_preset(&mut self, armr: Armor, proj: Projectile, ob: f64, vs: f64) -> f64{
+        *self = FaceHard80::default();
+        (&mut *self).set_armor(armr);
+        (&mut *self).set_projectile(proj);
+        self.ob = ob;
+        self.vs = vs;
+        (&mut *self).calculate()
 
     }
 }

@@ -223,7 +223,7 @@ def modify_vdf(
     cart,
     softshat,
     vltruwk,
-    swapflg,
+    swapflg,  # todo
     vhshat,
     vhshatmax
 ):

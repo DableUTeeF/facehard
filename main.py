@@ -124,6 +124,7 @@ class FaceHard80:
         info = armor_info(armor_type, ta)
         for k, v in info.asdict().items():
             setattr(self, k, v)
+        # todo: FaceHard80/FH80MAIN.BAS:434
         self.tpcal = self.ta * self.q
         self.td = self.ta * self.qdam
         self.teff = self.tpcal
@@ -153,6 +154,7 @@ class FaceHard80:
 
         for k, v in props_dict.items():
             setattr(self, k, v)
+        # todo: FaceHard80/FH80MAIN.BAS:292
         self.hard = self.apcap
         self.caphdrmv = 0
         self.caphdloss = 0.0
@@ -525,5 +527,14 @@ class FaceHard80:
 
 if __name__ == "__main__":
     app = FaceHard80()
-    x = app.run_preset(ta=10.0, armr=20, proj=Temporary.US._14_IN_45_US_MK16_EARLY, d=16.0, wt=2700, ob=0, vs=2500)
+    x = app.run_preset(
+        ta=26.5,
+        armr=14,
+        proj=Temporary.BR._15_IN_42_BRITISH_GREENBOY,
+        d=15.0,
+        wt=1910,
+        ob=2,
+        vs=2263,
+        wb=1680,
+    )
     print(x)
