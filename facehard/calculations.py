@@ -684,6 +684,7 @@ def deflection_logic(
     vhshat,
     vlshat
 ):
+    #  todo: deflection_logic
     #  FH80MAIN.BAS lines 1195-1280 (SUB DEFLECCALC)
     if vs < vhol:
         return {'ex': -1.0, 'exrad': -1.0, 'obdf': -1.0, 'penflg': 0}
@@ -741,6 +742,7 @@ def shatter_logic(
     obrad,
     cardonald
 ):
+    #  todo: verify this later
     #  FH80MAIN.BAS lines 500+
     shat = 0
     nsshat = 0
@@ -788,6 +790,7 @@ def damage_logic(
     cardonald,
     bend
 ):
+    #  todo: damage_logic
     #  FH80MAIN.BAS lines 1294-1380 (DAMAGECALC, SHATRDAM, NOSEBROKE)
     #  Also incorporates refinements from nosedam_logic
     nsbrk = 0
