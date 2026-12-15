@@ -2,7 +2,7 @@ import math
 from facehard.calculations import (
     armor_info, calc_sc, calc_m_mshat, deflection_logic, post_impact_calc, damage_logic,
     calc_vlmt, calc_vitru, calc_vdf, modify_vdf, nosedam_logic, shatrdam_logic,
-    shtrmult_select, promod_calc, plug_calc, face_calc, shatter_logic
+    shtrmult_select, promod_calc, plug_calc, face_calc, shatter_logic, calc_ap_cap
 )
 from facehard.constants import DEG_TO_RAD, M, MS, VXP, VDFSTDWW1, VDFSTDWW2, VDFHARVEY, VDFBRK
 from facehard.projectiles.projectiles import Temporary
@@ -76,6 +76,7 @@ class FaceHard80:
         self.critagl = 0.0
         self.nsdamagl = 0.0
         self.braak = 0
+        self.braik = 0
         self.vdfusedpr = 0.1
         self.shatvdfpr = 0.2
         self.nsshat = 0
@@ -117,6 +118,11 @@ class FaceHard80:
         self.mshat = 1.0
         self.caphd = 0.0
         self.cardonald = 0
+        self.caprmv = False  # "Has the AP Cap (and all other nose coverings) been removed? (Y/N) "
+        self.wrmv = False  # "Has only the Windscreen, if any, been removed? (Y/N) "
+        self.wchwt = 0.0  #  Combined Windscreen and Cap Head Weights (WCH), pounds:
+        self.wwt = 0.  # Windscreen Weight (WW), pounds:
+        self.max_ob = 75.
 
     def apply_armor(self, armor_type, ta):
         self.armr = armor_type
@@ -124,21 +130,26 @@ class FaceHard80:
         info = armor_info(armor_type, ta)
         for k, v in info.asdict().items():
             setattr(self, k, v)
-        # todo: FaceHard80/FH80MAIN.BAS:434
-        self.tpcal = self.ta * self.q
+        # todo: FaceHard80/FH80MAIN.BAS:292
+        self.tp = self.ta * self.q
+        self.tpcal = self.tp / self.d
         self.td = self.ta * self.qdam
         self.teff = self.tpcal
         
-        #  Thin selection logic (FH80MAIN.BAS lines 410+)
+        #  Thin selection logic (FH80MAIN.BAS lines 410+), FH80SBM2.BAS: 1222,
         if self.thkthn == 1:
-            self.thkthin = 0.35
+            self.thin = 0.35
         elif self.thkthn == 2:
-            self.thkthin = 0.45
+            self.thin = 0.45
         else:
-            self.thkthin = 0.55
-        self.thin = self.thkthin
+            self.thin = 0.55
         self.truthin = self.thin - 0.1
-        
+        self.thntp = 100 * self.truthin * self.d + .5
+        self.thinprt = int(self.thntp) / 100
+        self.thktp = 100 * self.thin * self.d + .5
+        self.thkprt = int(self.thktp) / 100
+
+        self.max_ob = 80 if self.tpcal < self.thin else 75
         self.softqpmax = 0.95
         if self.ta > 8.0:
             self.softqpmax = 1.0
@@ -154,35 +165,83 @@ class FaceHard80:
 
         for k, v in props_dict.items():
             setattr(self, k, v)
+        # todo: FaceHard80/FH80MAIN.BAS:434
         # todo: FaceHard80/FH80MAIN.BAS:292
-        self.hard = self.apcap
-        self.caphdrmv = 0
-        self.caphdloss = 0.0
-        if self.wt == 0:
-            self.wt = 1000.0
+        self.hard = self.apcap if self.wb != self.wt else 0
         self.wtsave = self.wt
-        if self.wb == 0:
-            self.wb = self.wt * 0.95
+        self.caphdloss = 0.0
+        self.wb = self.wb if self.wb > 0 else self.wt * 0.95
         self.wbsave = self.wb
-        self.wchwt = 0.0
-        self.wwt = 0.0
 
-    def calculate(self):
-        #  Exact calculation sequence from FH80MAIN.BAS version 8.0
-        self.obrad = self.ob * DEG_TO_RAD
-        self.sc = calc_sc(self.ub, self.d, self.armr)
-        
-        #  FH80MAIN.BAS lines 440+ (Shatter/Deflection Init)
-        self.sncsmax = 0.5  #  Approx for sin(45)*cos(45)
-        
-        #  Cap head loss logic for capped Jap Type 88/91/1 proj
-        if self.caphd == 2 and self.caphdrmv == 1:
+    def calc_ap_cap(self,):
+        if (self.apcap > 0) and (self.caphd != 1) and (self.wt > self.wb) and self.caprmv:
+            self.wt = self.wb
+        if self.caphd > 0:
+            if self.caphdrmv:
+                if self.caphd == 1:
+                    self.wt = self.wb
+                else:
+                    self.wt = self.wt - self.wchwt
+        else:
+            if self.apcap <= 0 and self.wt > self.wb and self.caprmv:
+                self.wt = self.wb
+                self.hard = 0
+            if self.wt > self.wb:
+                wdiff = self.wt - self.wb
+                if self.wrmv:
+                    if self.wwt > wdiff or ((self.apcap != 0) and (self.wwt==wdiff)):
+                        self.wwt = 0
+                    self.wt = self.wt - self.wwt
+
+        # CAPGONE:
+        # 'LOSS OF AP CAP ASSUMES LOSS OF ALL PROJ NOSE COVERINGS
+        if self.wt == self.wb:
+            # 'WHEN UNCAPPED TYPE 91 AP PROJ LOSES ITS CAP HEAD, SWITCH TO
+            # '  PRE-WWI UNCAPPED AP & COMMON PROJ PARAMETERS (DEFAULT #3)
+            if self.caphd == 1 and self.proj == 10:
+                self.shatres = 1
+                self.apcap = 0
+                self.nsdamagl = 5
+                self.plim = .795
+                self.pdam = .7
+
+                self.ald = .000143
+                self.bld = 2.249
+                self.cld = .00267
+                self.critagl = 0
+                self.braak = 2
+                self.ltcase = 0
+
+                self.aed = .000247
+                self.bed = 2.129
+                self.ced = .00172
+                self.bend = 0
+                self.cardonald = 0
+            self.hard = 0
+        else:
+            self.hard = self.apcap
+
+        # Cap head loss logic for capped Jap Type 88/91/1 proj FH80MAIN.BAS lines 442+
+        if self.caphd == 2 and self.caphdrmv:  # 442+
             self.caphdloss = 0.045
             if self.ob >= 45.0:
                 self.caphdloss = self.caphdloss * (math.cos(2 * (self.ob - 45.0) * DEG_TO_RAD)) ** 2
         else:
             self.caphdloss = 0.0
-            
+
+        self.braik = self.braak
+
+
+    def calculate(self):
+        if self.wb != self.wt and not self.ap_cap_loss:
+            self.calc_ap_cap()
+
+        self.obrad = self.ob * DEG_TO_RAD
+        self.sc = calc_sc(self.ub, self.d, self.armr)
+        
+        #  FH80MAIN.BAS lines 440+ (Shatter/Deflection Init)
+        self.sncsmax = 0.5  #  Approx for sin(45)*cos(45)
+
         self.mo, self.mshat = calc_m_mshat(self.ob, M, MS)
         
         #  FH80MAIN.BAS lines 500+ (Shatter Determination)
@@ -209,7 +268,7 @@ class FaceHard80:
         if self.cmpnd == 1:
             if self.shatres == 2:
                 pplus = 0.0
-            elif self.braak == 2:
+            elif self.braik == 2:
                 pplus = 0.1
             elif self.bend == 2:
                 pplus = 0.1
@@ -218,7 +277,7 @@ class FaceHard80:
         elif self.thnchl == 1:
             if self.shatres == 2:
                 pplus = 0.0
-            elif self.braak == 2:
+            elif self.braik == 2:
                 pplus = 0.0
             elif self.bend == 2:
                 pplus = 0.0
@@ -253,7 +312,7 @@ class FaceHard80:
         if self.critagl > 0 and self.cmpnd == 1 and self.shatres < 2:
             self.crtapr = self.critagl + 10
         if self.critagl > 0 and self.thnchl == 1:
-            if self.braak != 2 and self.shatres != 2:
+            if self.braik != 2 and self.shatres != 2:
                 self.crtapr = self.critagl + 5
             
         if self.bend == 1:
@@ -294,7 +353,7 @@ class FaceHard80:
         
         self.vdfstd, self.vdfused, self.vdfbnd = calc_vdf(
             self.thkthn,
-            self.braak,
+            self.braik,
             self.ltcase,
             self.hard,
             self.armr,
@@ -513,7 +572,7 @@ class FaceHard80:
                 break
 
 
-    def run_preset(self, ta, armr, proj, d, wt, ob, vs, wb=None):
+    def run_preset(self, ta, armr, proj, d, wt, ob, vs, wb=None, caphdrmv=False, caprmv=False):
         self.reset()
         self.apply_armor(armr, ta)
         self.apply_projectile(proj)
@@ -522,6 +581,8 @@ class FaceHard80:
         self.wb = wb if wb is not None else wt * 0.95
         self.ob = ob
         self.vs = vs
+        self.caphdrmv = caphdrmv
+        self.caprmv = caprmv
         return self.calculate()
 
 

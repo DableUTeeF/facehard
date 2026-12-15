@@ -330,7 +330,7 @@ impl Armor{
         ta: f64,
         d: f64,
     ) -> Self {
-        // todo: FaceHard80/FH80MAIN.BAS:434
+        // todo: FaceHard80/FH80MAIN.BAS:292
         let q = (props.q_fn)(ta);
         let tpcal = ta * q / d;
         let qdam = (q * props.qdam_const.0) + props.qdam_const.1;
@@ -416,7 +416,7 @@ impl Projectile{
         wt: f64,
         wb: Option<f64>,
     ) -> Self {
-        // todo: FaceHard80/FH80MAIN.BAS:292
+        // todo: FaceHard80/FH80MAIN.BAS:434
         Self {
             hard: props.apcap,
             caphdrmv: 0,
