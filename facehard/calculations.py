@@ -772,8 +772,11 @@ def shatter_logic(
             minshvel = 1 + (math.sqrt(nsvalue) * 1170.0 * math.cos(obrad))
             if vs < minshvel:
                 nsshat = 2
-                
-    return shat, nsshat
+
+    if shat == 1:
+        cart = 0
+
+    return shat, nsshat, cart
 
 
 def damage_logic(
