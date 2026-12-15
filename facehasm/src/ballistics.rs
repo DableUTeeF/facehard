@@ -1,8 +1,10 @@
 use crate::constants::RAD_TO_DEG;
 use crate::types::DragTable;
+use wasm_bindgen::prelude::*;
 
 pub mod drag_table;
 
+#[wasm_bindgen]
 #[derive(Clone)]
 pub struct BallisticEnvironment{
     pub air_density_factor: f64,
@@ -37,16 +39,17 @@ impl BallisticEnvironment {
     }
 }
 
+#[wasm_bindgen]
 #[derive(Default, Clone)]
 pub struct TrajectoryPoint{
-    // tt, rg, ao, vo, ld
-    pub tt: f64,
-    pub rg: f64,
-    pub ao: f64,
-    pub vo: f64,
-    pub ld: f64,
+    pub tt: f64,  // time: float
+    pub rg: f64,  // range_m: float
+    pub ao: f64,  // altitude_m: float
+    pub vo: f64,  // velocity_ms: float
+    pub ld: f64,  // angle_rad: float
 }
 
+#[wasm_bindgen]
 pub struct ExteriorBallistics{
     pub df_base: f64,
 }
@@ -61,6 +64,7 @@ impl ExteriorBallistics {
         interval_s: f64,
         drag_table: DragTable,
         env: BallisticEnvironment,
+        to_imperial: bool,
     ) -> Vec<TrajectoryPoint> {
         // Initialization
         let mut vo = v0_ms;
@@ -68,6 +72,10 @@ impl ExteriorBallistics {
         let mut rg = 0.0;
         let mut ao = env.initial_altitude;
         let mut tt = 0.0;
+        if to_imperial{
+            vo /= 3.28084;
+            ao /= 3.28084;
+        }
 
         // Ballistic Coefficient (C)
         // C = M / (FF * AD * D^2)
@@ -172,6 +180,22 @@ impl ExteriorBallistics {
             if ao < 0.{
                 break
             }
+        }
+        if to_imperial {
+            // 3.28084
+            let mut pts: Vec<TrajectoryPoint> = vec![];
+            for p in points.clone(){
+                pts.push(
+                    TrajectoryPoint{
+                        tt: p.tt,
+                        rg: p.rg * 3.28084,
+                        ao: p.ao * 3.28084,
+                        vo: p.vo * 3.28084,
+                        ld: p.ld,
+                    }
+                )
+            }
+            return pts
         }
         points
     }

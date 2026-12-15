@@ -84,6 +84,8 @@ pub fn shatter_logic(
     obrad: f64,
     cardonald: i32
 ) -> (i32, i32) {
+    //  todo: verify this later
+    //  FH80MAIN.BAS lines 500+
     let mut shat = 0;
     let mut nsshat = 0;
     let toothick = if (ta / d) >= 0.67 { 1 } else { 0 };
@@ -259,6 +261,8 @@ pub fn deflection_logic(
     vhshat: f64,
     vlshat: f64,
 ) -> (f64, f64, f64, i32) {
+    //  todo: deflection_logic
+    //  FH80MAIN.BAS lines 1195-1280 (SUB DEFLECCALC)
     if vs < vhol {
         return (-1., -1., -1., 0);
     }

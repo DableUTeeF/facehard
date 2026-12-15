@@ -1,3 +1,8 @@
+use serde::{Deserialize, Serialize};
+use wasm_bindgen::prelude::wasm_bindgen;
+use crate::dto;
+
+#[derive(Copy, Clone,)]
 pub struct ArmorProps {
     /*
     '* PARAMETERS FOR SELECTED ARMOR TYPE: *
@@ -66,9 +71,28 @@ impl ArmorProps {
             qdam_const,
         }
     }
+    pub fn from_dto(dt: dto::ArmorProps) -> Self {
+        Self {
+            harveyize: dt.harveyize,
+            cartwl: dt.cartwl,
+            cmpnd: dt.cmpnd,
+            softshat: dt.softshat,
+            thkthn: dt.thkthn,
+            ..Default::default()
+        }
+    }
+    pub fn to_dto(self) -> dto::ArmorProps{
+        dto::ArmorProps {
+            harveyize: self.harveyize,
+            cartwl: self.cartwl,
+            cmpnd: self.cmpnd,
+            softshat: self.softshat,
+            thkthn: self.thkthn,
+        }
+    }
 }
 
-#[derive(Default)]
+#[derive(Default, Copy, Clone)]
 pub struct ProjectileProps {
     pub plim:f64,
     pub pdam:f64,
@@ -100,6 +124,50 @@ pub struct ProjectileProps {
 //     }
 // }
 impl ProjectileProps {
+    pub fn from_dto(dt: dto::ProjectileProps) -> Self {
+        Self {
+            plim:dt.plim,
+            pdam:dt.pdam,
+            shatres:dt.shatres,
+            apcap:dt.apcap,
+            critagl:dt.critagl,
+            nsdamagl:dt.nsdamagl,
+            bend:dt.bend,
+            cardonald:dt.cardonald,
+            ltcase:dt.ltcase,
+            ald:dt.ald,
+            bld:dt.bld,
+            cld:dt.cld,
+            aed:dt.aed,
+            bed:dt.bed,
+            ced:dt.ced,
+            braak:dt.braak,
+            caphd:dt.caphd,
+            description: "",
+        }
+    }
+    pub fn to_dto(self) -> dto::ProjectileProps{
+        dto::ProjectileProps{
+            plim:self.plim,
+            pdam:self.pdam,
+            shatres:self.shatres,
+            apcap:self.apcap,
+            critagl:self.critagl,
+            nsdamagl:self.nsdamagl,
+            bend:self.bend,
+            cardonald:self.cardonald,
+            ltcase:self.ltcase,
+            ald:self.ald,
+            bld:self.bld,
+            cld:self.cld,
+            aed:self.aed,
+            bed:self.bed,
+            ced:self.ced,
+            braak:self.braak,
+            caphd:self.caphd,
+            description:self.description.to_string(),
+        }
+    }
     pub const fn new(
         plim:f64,
         pdam:f64,
@@ -239,7 +307,7 @@ impl ProjectileProps {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, Copy, Clone, )]
 pub struct Armor {
     pub props: ArmorProps,
     pub ta: f64,
@@ -272,7 +340,6 @@ impl Armor{
         } else if props.thkthn == 2 {
             thkthin = 0.45;
         }
-
         Self{
             ta,
             q,
@@ -290,9 +357,44 @@ impl Armor{
             ..Self::default()
         }
     }
+    pub fn from_dto(dt: dto::Armor) -> Self {
+        Self {
+            props: ArmorProps::from_dto(dt.props),
+            ta: dt.ta,
+            q: dt.q,
+            ub: dt.ub,
+            qdam: dt.qdam,
+            thnchl: dt.thnchl,
+            tpcal: dt.tpcal,
+            td: dt.td,
+            teff: dt.teff,
+            thkthin: dt.thkthin,
+            thin: dt.thin,
+            truthin: dt.truthin,
+            softqpmax: dt.softqpmax,
+            ..Default::default()
+        }
+    }
+    pub fn to_dto(self) -> dto::Armor{
+        dto::Armor {
+            props: ArmorProps::to_dto(self.props),
+            ta: self.ta,
+            q: self.q,
+            ub: self.ub,
+            qdam: self.qdam,
+            thnchl: self.thnchl,
+            tpcal: self.tpcal,
+            td: self.td,
+            teff: self.teff,
+            thkthin: self.thkthin,
+            thin: self.thin,
+            truthin: self.truthin,
+            softqpmax: self.softqpmax,
+        }
+    }
 }
 
-#[derive(Default)]
+#[derive(Default, Copy, Clone)]
 pub struct Projectile {
     pub props: ProjectileProps,
     pub d: f64,
@@ -330,33 +432,88 @@ impl Projectile{
             ..Self::default()
         }
     }
+    pub fn from_dto(dt: dto::Projectile) -> Self {
+        Self{
+            props: ProjectileProps::from_dto(dt.props),
+            d:dt.d,
+            hard:dt.hard,
+            caphdrmv:dt.caphdrmv,
+            caphdloss:dt.caphdloss,
+            wt:dt.wt,
+            wb:dt.wb,
+            wtsave:dt.wtsave,
+            wbsave:dt.wbsave,
+            wchwt:dt.wchwt,
+            wwt:dt.wwt,
+        }
+    }
+    pub fn to_dto(self) -> dto::Projectile {
+        dto::Projectile{
+            props: ProjectileProps::to_dto(self.props),
+            d:self.d,
+            hard:self.hard,
+            caphdrmv:self.caphdrmv,
+            caphdloss:self.caphdloss,
+            wt:self.wt,
+            wb:self.wb,
+            wtsave:self.wtsave,
+            wbsave:self.wbsave,
+            wchwt:self.wchwt,
+            wwt:self.wwt,
+        }
+    }
 }
 
-#[derive(Default, Clone)]
-pub struct DragTable {
+pub struct DragTableConst {
     pub name: &'static str,
     pub data: &'static[[f64;2]],
 }
+
+#[wasm_bindgen(getter_with_clone)]
+#[derive(Default, Clone, Copy, Deserialize, Serialize )]
+pub struct Vec2D {
+    pub m: f64,
+    pub k: f64,
+}
+
+#[wasm_bindgen(getter_with_clone)]
+#[derive(Default, Clone, Deserialize, Serialize )]
+pub struct DragTable {
+    pub name: String,
+    pub data: Vec<Vec2D>,
+}
+
 impl DragTable {
+    pub fn parse_const(dt_const: DragTableConst) -> Self {
+        let mut data: Vec<Vec2D> = vec![];
+        for i in 0..=dt_const.data.len() - 1 {
+            data.push(Vec2D { m: dt_const.data[i][0], k: dt_const.data[i][1] })
+        }
+        Self {
+            name: dt_const.name.to_string(),
+            data
+        }
+    }
+
     pub fn get_kd(self, mach: f64) -> f64 {
         if self.data.len() == 0 {
             return 0.0;
         }
-        if mach <= self.data[0][0] {
-            return self.data[0][1];
+        if mach <= self.data[0].m {
+            return self.data[0].k;
         }
-        if mach >= self.data.last().unwrap()[0] {
-            return self.data.last().unwrap()[1];
+        if mach >= self.data.last().unwrap().m {
+            return self.data.last().unwrap().k;
         }
 
         // Linear interpolation
         for i in 0..=self.data.len() - 1 {
             let m1k1 = self.data[i];
             let m2k2 = self.data[i + 1];
-            if m1k1[0] <= mach && mach <= m2k2[0] {
-                return m1k1[1] + (mach - m1k1[0]) * (m2k2[1] - m1k1[1]) / (m2k2[0] - m1k1[0]);
+            if m1k1.m <= mach && mach <= m2k2.m {
+                return m1k1.k + (mach - m1k1.m) * (m2k2.k - m1k1.k) / (m2k2.m - m1k1.m);
             }
         }
-        self.data.last().unwrap()[1]
+        self.data.last().unwrap().k
     }
 }

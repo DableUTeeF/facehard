@@ -1,10 +1,8 @@
-use std::any::Any;
-use wasm_bindgen::prelude::*;
 use crate::calculations::{calc_m_mshat, calc_sc, calc_vdf, damage_logic, deflection_logic, modify_vdf, plug_calc, post_impact_calc, promod_calc, shatter_logic, shtrmult_select};
 use crate::constants::{DEG_TO_RAD, VDFBRK, M, MS, VXP};
+use crate::dto;
 use crate::types::{Armor, Projectile};
 
-//#[wasm_bindgen]
 #[derive(Default)]
 pub struct FaceHard80 {
     pub nation: i32,
@@ -43,7 +41,6 @@ pub struct FaceHard80 {
     pub shatvdfpr: f64,
     pub nsshat: i32,
     pub ob45: f64,
-    pub sncsmax: f64,
     pub vlexrev: f64,
     pub vhexrev: f64,
     pub maxdiff: f64,
@@ -85,7 +82,6 @@ impl FaceHard80 {
             vrpr: -1.0,
             vdfusedpr: 0.1,
             shatvdfpr: 0.2,
-            sncsmax: 0.5,
             maxdiff: 20.0,
             vdfbrk: VDFBRK,
             obcrit: -1.0,
@@ -103,6 +99,153 @@ impl FaceHard80 {
         }
     }
 
+    pub fn from_dto(dt: dto::FaceHard80) -> Self{
+        Self{
+            nation: dt.nation,
+            proj: Projectile::from_dto(dt.proj),
+            armr: Armor::from_dto(dt.armr),
+            sc:dt.sc,
+            pentp:dt.pentp,
+            shat:dt.shat,
+            cart:dt.cart,
+            vs:dt.vs,
+            ob:dt.ob,
+            obrad:dt.obrad,
+            ex:dt.ex,
+            exrad:dt.exrad,
+            vlmt:dt.vlmt,
+            vlshat:dt.vlshat,
+            vltru:dt.vltru,
+            vitru:dt.vitru,
+            vhtru:dt.vhtru,
+            normplugwt:dt.normplugwt,
+            deltaplugwt:dt.deltaplugwt,
+            totplugwt:dt.totplugwt,
+            brk:dt.brk,
+            nsbrk:dt.nsbrk,
+            bdydm:dt.bdydm,
+            vhshat:dt.vhshat,
+            penflg:dt.penflg,
+            vldam:dt.vldam,
+            vhdam:dt.vhdam,
+            vhol:dt.vhol,
+            vebl:dt.vebl,
+            vr:dt.vr,
+            vrpr:dt.vrpr,
+            vrshatns:dt.vrshatns,
+            vdfusedpr:dt.vdfusedpr,
+            shatvdfpr:dt.shatvdfpr,
+            nsshat:dt.nsshat,
+            ob45:dt.ob45,
+            vlexrev:dt.vlexrev,
+            vhexrev:dt.vhexrev,
+            maxdiff:dt.maxdiff,
+            tothnflg:dt.tothnflg,
+            crvflag:dt.crvflag,
+            crvrl:dt.crvrl,
+            vnoshatmax:dt.vnoshatmax,
+            vdfstd:dt.vdfstd,
+            vdfused:dt.vdfused,
+            vdfbnd:dt.vdfbnd,
+            vdfbrk:dt.vdfbrk,
+            vlnd:dt.vlnd,
+            vhnd:dt.vhnd,
+            vhshatmax:dt.vhshatmax,
+            vlshatmax:dt.vlshatmax,
+            shatvdf:dt.shatvdf,
+            obcrit:dt.obcrit,
+            vscrit:dt.vscrit,
+            vscheck:dt.vscheck,
+            polmod:dt.polmod,
+            poimod:dt.poimod,
+            penconst:dt.penconst,
+            pnl:dt.pnl,
+            pni:dt.pni,
+            pnlpr:dt.pnlpr,
+            pnlshat:dt.pnlshat,
+            pshmax:dt.pshmax,
+            vltruwk:dt.vltruwk,
+            swapflg:dt.swapflg,
+            mo:dt.mo,
+            mshat:dt.mshat,
+            crtapr:dt.crtapr,
+            obdf:dt.obdf,
+        }
+    }
+    pub fn to_dto(self) -> dto::FaceHard80{
+        dto::FaceHard80{
+            nation: self.nation,
+            proj: Projectile::to_dto(self.proj),
+            armr: Armor::to_dto(self.armr),
+            sc:self.sc,
+            pentp:self.pentp,
+            shat:self.shat,
+            cart:self.cart,
+            vs:self.vs,
+            ob:self.ob,
+            obrad:self.obrad,
+            ex:self.ex,
+            exrad:self.exrad,
+            vlmt:self.vlmt,
+            vlshat:self.vlshat,
+            vltru:self.vltru,
+            vitru:self.vitru,
+            vhtru:self.vhtru,
+            normplugwt:self.normplugwt,
+            deltaplugwt:self.deltaplugwt,
+            totplugwt:self.totplugwt,
+            brk:self.brk,
+            nsbrk:self.nsbrk,
+            bdydm:self.bdydm,
+            vhshat:self.vhshat,
+            penflg:self.penflg,
+            vldam:self.vldam,
+            vhdam:self.vhdam,
+            vhol:self.vhol,
+            vebl:self.vebl,
+            vr:self.vr,
+            vrpr:self.vrpr,
+            vrshatns:self.vrshatns,
+            vdfusedpr:self.vdfusedpr,
+            shatvdfpr:self.shatvdfpr,
+            nsshat:self.nsshat,
+            ob45:self.ob45,
+            vlexrev:self.vlexrev,
+            vhexrev:self.vhexrev,
+            maxdiff:self.maxdiff,
+            tothnflg:self.tothnflg,
+            crvflag:self.crvflag,
+            crvrl:self.crvrl,
+            vnoshatmax:self.vnoshatmax,
+            vdfstd:self.vdfstd,
+            vdfused:self.vdfused,
+            vdfbnd:self.vdfbnd,
+            vdfbrk:self.vdfbrk,
+            vlnd:self.vlnd,
+            vhnd:self.vhnd,
+            vhshatmax:self.vhshatmax,
+            vlshatmax:self.vlshatmax,
+            shatvdf:self.shatvdf,
+            obcrit:self.obcrit,
+            vscrit:self.vscrit,
+            vscheck:self.vscheck,
+            polmod:self.polmod,
+            poimod:self.poimod,
+            penconst:self.penconst,
+            pnl:self.pnl,
+            pni:self.pni,
+            pnlpr:self.pnlpr,
+            pnlshat:self.pnlshat,
+            pshmax:self.pshmax,
+            vltruwk:self.vltruwk,
+            swapflg:self.swapflg,
+            mo:self.mo,
+            mshat:self.mshat,
+            crtapr:self.crtapr,
+            obdf:self.obdf,
+        }
+    }
+
     pub fn set_armor(&mut self, armr: Armor) {
         self.armr = armr;
     }
@@ -115,8 +258,7 @@ impl FaceHard80 {
         self.obrad = self.ob * DEG_TO_RAD;
         self.sc = calc_sc(self.armr.ub, self.proj.d, self.armr.props.harveyize);
 
-        //  FH80MAIN.BAS lines 440+ (Shatter/Deflection Init)
-        self.sncsmax = 0.5;  //  Approx for sin(45)*cos(45)
+        // todo FH80MAIN.BAS lines 440+ (Shatter/Deflection Init)
 
         //  Cap head loss logic for capped Jap Type 88/91/1 proj
         if self.proj.props.caphd == 2 && self.proj.caphdrmv == 1 {
