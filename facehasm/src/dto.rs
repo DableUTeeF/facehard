@@ -1,18 +1,31 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+use serde_json;
 use wasm_bindgen::prelude::*;
 
-#[wasm_bindgen]
-#[derive(Default, Copy, Clone, Deserialize )]
+pub struct Container {}
+impl<'a> Container{
+    pub fn parse_armor_props(meta_block: &'a [u8]) -> Result<ArmorProps, String> {
+        serde_json::from_slice(meta_block).map_err(|e| format!("wot meta: {e}"))
+    }
+    pub fn parse_proj_props(meta_block: &'a [u8]) -> Result<ProjectileProps, String> {
+        serde_json::from_slice(meta_block).map_err(|e| format!("wot meta: {e}"))
+    }
+}
+
+#[wasm_bindgen(getter_with_clone)]
+#[derive(Default, Clone, Deserialize, Serialize )]
 pub struct ArmorProps {
     pub harveyize: bool,
     pub cartwl: i32,
     pub cmpnd: bool,  // compound
     pub softshat: i32,
     pub thkthn: i32,
+    pub description: String,
+    pub nation: String,
 }
 
 #[wasm_bindgen(getter_with_clone)]
-#[derive(Default, Clone, Deserialize )]
+#[derive(Default, Clone, Deserialize, Serialize)]
 pub struct ProjectileProps {
     pub plim:f64,
     pub pdam:f64,
@@ -33,10 +46,11 @@ pub struct ProjectileProps {
     pub braik:i32,
     pub caphd:i32,
     pub description: String,
+    pub nation: String,
 }
 
-#[wasm_bindgen]
-#[derive(Default, Copy, Clone, Deserialize )]
+#[wasm_bindgen(getter_with_clone)]
+#[derive(Default, Clone, Deserialize, Serialize )]
 pub struct Armor {
     pub props: ArmorProps,
     pub ta: f64,
@@ -53,7 +67,7 @@ pub struct Armor {
 }
 
 #[wasm_bindgen(getter_with_clone)]
-#[derive(Default, Clone, Deserialize )]
+#[derive(Default, Clone, Deserialize, Serialize )]
 pub struct Projectile {
     pub props: ProjectileProps,
     pub d: f64,
@@ -75,7 +89,7 @@ pub struct Projectile {
 }
 
 #[wasm_bindgen(getter_with_clone)]
-#[derive(Default, Clone, Deserialize )]
+#[derive(Default, Clone, Deserialize, Serialize )]
 pub struct FaceHard80 {
     pub nation: i32,
     pub proj: Projectile,

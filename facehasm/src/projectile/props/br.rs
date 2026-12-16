@@ -13,6 +13,7 @@ pub const BCMN1: ProjectileProps = ProjectileProps {
     aed: 0.000247,
     bed: 2.129,
     ced: 0.00172,
+    nation: "Italy",
     description: "ITALIAN POST-1930 UNCAPPED COMMON (SAP)",
     ..DEFAULT_5
 };
@@ -28,16 +29,19 @@ pub const BCMN2: ProjectileProps = ProjectileProps {
     aed: 0.000247,
     bed: 2.129,
     ced: 0.00172,
+    nation: "Italy",
     description: "ITALIAN POST-1930 HARD-CAPPED COMMON (SAPC)",
     ..DEFAULT_6
 };
 
 pub const BPR_1: ProjectileProps = ProjectileProps {
+    nation: "Britain",
     description: "PALLISER CHILLED CAST IRON SHOT & ALL COMMON SHELLS (1860-1900)",
     ..DEFAULT_1
 };
 
 pub const BPR_2: ProjectileProps = ProjectileProps {
+    nation: "Britain",
     description: "UNCAPPED STEEL AP SHOT/SHELL 0-6% BLACK-POWDER/HE FILLER (1890-1905)",
     ..DEFAULT_3
 };
@@ -58,23 +62,27 @@ const CP_BASE: ProjectileProps = ProjectileProps {
     nsdamagl: 15.0,
     bend: 0,
     shatres: 1,
+    nation: "Britain",
     description: "",
     ..DEFAULT_1
 };
 
 pub const BPR_3: ProjectileProps = ProjectileProps {
     apcap: 0,
+    nation: "Britain",
     description: "CP",
     ..CP_BASE
 };
 
 pub const BPR_4: ProjectileProps = ProjectileProps {
     apcap: 1,
+    nation: "Britain",
     description: "CPC",
     ..CP_BASE
 };
 
 pub const BPR_5: ProjectileProps = ProjectileProps {
+    nation: "Britain",
     description: "ORIGINAL 6-IN TO 12-IN APC 1905-1912",
     ..DEFAULT_4
 };
@@ -85,6 +93,7 @@ pub const BPR_6: ProjectileProps = ProjectileProps {
     pdam: 0.985,
     ltcase: 0,
     braak: 1,
+    nation: "Britain",
     description: "AVE 6-13.5\" (LT) CAST-STEEL APC 1913-1918",
     ..CP_BASE
 };
@@ -94,6 +103,7 @@ pub const BPR_7: ProjectileProps = ProjectileProps {
     pdam: 1.0,
     braak: 0,
     cardonald: 2,
+    nation: "Britain",
     description: "13.5\" (HY), 14\", & 15\" FORGED-STEEL APC 1913-1918",
     ..BPR_6
 };
@@ -104,6 +114,7 @@ pub const BPR_8: ProjectileProps = ProjectileProps {
     nsdamagl: 20.0,
     apcap: 2,
     shatres: 0,
+    nation: "Britain",
     description: "12\" MK 7A APC",
     ..BPR_7
 };
@@ -115,6 +126,7 @@ pub const BPR_9: ProjectileProps = ProjectileProps {
     bld: 2.08917437,
     cld: 0.00514125,
     shatres: 0,
+    nation: "Britain",
     description: "13.5\" (HVY), 14\", & 15\" MK 5A APC",
     ..BPR_8
 };
@@ -128,6 +140,7 @@ pub const BPR_10: ProjectileProps = ProjectileProps {
     bed: -1.0,
     ced: -1.0,
     shatres: 0,
+    nation: "Britain",
     description: "15\" MK 5A BLUE-BAND APC",
     ..BPR_9
 };
@@ -149,6 +162,7 @@ const POST_WWI_BASE: ProjectileProps = ProjectileProps {
     bend: 1,
     braak: 0,
     nsdamagl: 25.0,
+    nation: "Britain",
     description: "",
     ..DEFAULT_1
 };

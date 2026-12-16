@@ -4,21 +4,25 @@ use crate::projectile::props::default::{DEFAULT_1, DEFAULT_2, DEFAULT_3, DEFAULT
 //  FH80SBM1.BAS: AHPROJDATA
 pub const APR_1: ProjectileProps = ProjectileProps {
     description: "PALLISER CHILLED CAST IRON SHOT & ALL COMMON SHELLS (1860-1900)",
+    nation: "Austro-Hungary",
     ..DEFAULT_1
 };
 
 pub const APR_2: ProjectileProps = ProjectileProps {
     description: "SOFT-CAPPED CHILLED CAST IRON AP SHOT",
+    nation: "Austro-Hungary",
     ..DEFAULT_2
 };
 
 pub const APR_3: ProjectileProps = ProjectileProps {
     description: "AVERAGE STEEL AP SHOT/SHELL (1890-1908)",
+    nation: "Austro-Hungary",
     ..DEFAULT_3
 };
 
 pub const APR_4: ProjectileProps = ProjectileProps {
     description: "AVERAGE SOFT-CAPPED STEEL APC SHOT/SHELL (1898-1908)",
+    nation: "Austro-Hungary",
     ..DEFAULT_4
 };
 
@@ -37,12 +41,14 @@ pub const APR_5: ProjectileProps = ProjectileProps {
     bed: 1.172,
     ced: 0.02222,
     description: "SKODA BRITISH-TYPE CP (9-10% FILLER) (UNCAPPED) (1895-1918)",
+    nation: "Austro-Hungary",
     ..DEFAULT_1
 };
 
 pub const APR_6: ProjectileProps = ProjectileProps {
     nsdamagl: 15.0,
     description: "'TOUGH'-CAPPED AP SHELL/COMMON (4-6% FILLER) (E.GR.) (1909-18)",
+    nation: "Austro-Hungary",
     ..DEFAULT_6
 };
 
@@ -50,6 +56,7 @@ pub const APR_7: ProjectileProps = ProjectileProps {
     apcap: 3,
     nsdamagl: 15.0,
     description: "SKODA BRITISH-TYPE (BUT TOUGH-CAPPED) CPC (9-10% FILLER)(Z.GR.)(1909-1918)",
+    nation: "Austro-Hungary",
     ..APR_5
 };
 
@@ -68,5 +75,6 @@ pub const APR_8: ProjectileProps = ProjectileProps {
     bed: 2.129,
     ced: 0.00172,
     description: "SKODA WWI TOUGH-CAPPED APC (P.GR.) (1909-1918)",
+    nation: "Austro-Hungary",
     ..DEFAULT_1
 };

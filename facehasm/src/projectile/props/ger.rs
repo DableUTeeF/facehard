@@ -13,6 +13,7 @@ pub const GCMN1: ProjectileProps = ProjectileProps {
     aed: 0.000247,
     bed: 2.129,
     ced: 0.00172,
+    nation: "Germany",
     description: "COMMON WITH HOOD (\"GRUNDRING\") AFTER 1929",
     ..DEFAULT_5
 };
@@ -28,11 +29,13 @@ pub const GCMN2: ProjectileProps = ProjectileProps {
     aed: 0.000247,
     bed: 2.129,
     ced: 0.00172,
+    nation: "Germany",
     description: "CAPPED COMMON (SPGR.M.BDZ.U.K.)",
     ..DEFAULT_6
 };
 
 pub const GPR_1: ProjectileProps = ProjectileProps {
+    nation: "Germany",
     description: "AVE. OF GRUSON CHILLED CAST IRON AP SHOT & ALL COMMON SHELLS (1860-1890)",
     ..DEFAULT_1
 };

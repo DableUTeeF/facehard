@@ -3,16 +3,19 @@ use crate::projectile::props::default::{DEFAULT_1, DEFAULT_3, DEFAULT_4, DEFAULT
 
 //  FH80SBM1.BAS: JAPROJDATA
 pub const JPR_1: ProjectileProps = ProjectileProps {
+    nation: "Japan",
     description: "PALLISER CHILLED CAST IRON SHOT & ALL COMMON SHELLS (1860-1900)",
     ..DEFAULT_1
 };
 
 pub const JPR_2: ProjectileProps = ProjectileProps {
+    nation: "Japan",
     description: "UNCAPPED STEEL AP SHOT/SHELL (1890-1910)",
     ..DEFAULT_3
 };
 
 pub const JPR_3: ProjectileProps = ProjectileProps {
+    nation: "Japan",
     description: "SOFT-CAPPED APC SHOT/SHELL (1896-1910)",
     ..DEFAULT_4
 };
@@ -33,12 +36,14 @@ pub const JPR_4: ProjectileProps = ProjectileProps {
     nsdamagl: 15.0,
     bend: 0,
     shatres: 1,
+    nation: "Japan",
     description: "BRITISH-TYPE CP (UNCAPPED) (1895-1923)",
     ..DEFAULT_1
 };
 
 pub const JPR_5: ProjectileProps = ProjectileProps {
     apcap: 1,
+    nation: "Japan",
     description: "BRITISH-TYPE CPC (1896-1923)",
     ..JPR_4
 };
@@ -49,6 +54,7 @@ pub const JPR_6: ProjectileProps = ProjectileProps {
     pdam: 0.985,
     ltcase: 0,
     braak: 1,
+    nation: "Japan",
     description: "AVE 6-12\" CAST-STEEL APC (1913-1923)",
     ..JPR_4
 };
@@ -58,6 +64,7 @@ pub const JPR_7: ProjectileProps = ProjectileProps {
     pdam: 1.0,
     braak: 0,
     cardonald: 2,
+    nation: "Japan",
     description: "14\" FORGED-STEEL APC (1913-1923)",
     ..JPR_6
 };
@@ -79,6 +86,7 @@ pub const JPR_8: ProjectileProps = ProjectileProps {
     bend: 1,
     braak: 0,
     nsdamagl: 25.0,
+    nation: "Japan",
     description: "POST-1923 SAP (EST. USING BRITISH POST-WWI CPBC/SAP)",
     ..DEFAULT_1
 };
@@ -93,6 +101,7 @@ const LATE_BASE: ProjectileProps = ProjectileProps {
     nsdamagl: 25.0,
     apcap: 2,
     shatres: 0,
+    nation: "Japan",
     description: "",
     ..DEFAULT_1
 };
@@ -100,6 +109,7 @@ const LATE_BASE: ProjectileProps = ProjectileProps {
 pub const JPR_9: ProjectileProps = ProjectileProps {
     plim: 0.86,
     pdam: 0.768,
+    nation: "Japan",
     description: "COMMON WITH HOOD (\"GRUNDRING\") AFTER 1929",
     ..DEFAULT_5
 };
@@ -107,6 +117,7 @@ pub const JPR_9: ProjectileProps = ProjectileProps {
 pub const JPR_10: ProjectileProps = ProjectileProps {
     plim: 0.86,
     pdam: 0.768,
+    nation: "Japan",
     description: "CAPPED COMMON (SPGR.M.BDZ.U.K.)",
     ..DEFAULT_6
 };

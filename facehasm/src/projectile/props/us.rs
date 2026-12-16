@@ -3,16 +3,19 @@ use crate::projectile::props::default::{DEFAULT_1, DEFAULT_3, DEFAULT_4};
 
 //  FH80SBM1.BAS: USPROJDATA
 pub const UPR_1: ProjectileProps = ProjectileProps {
+    nation: "US",
     description: "PALLISER CHILLED CAST IRON SHOT & ALL COMMON SHELLS (1860-1900)",
     ..DEFAULT_1
 };
 
 pub const UPR_2: ProjectileProps = ProjectileProps {
+    nation: "US",
     description: "UNCAPPED STEEL AP SHOT/SHELL (1890-1910) (E.G. WHEELER-STERLING 1890-94)",
     ..DEFAULT_3
 };
 
 pub const UPR_3: ProjectileProps = ProjectileProps {
+    nation: "US",
     description: "SOFT-CAPPED APC SHOT/SHELL (1896-1910) (E.G. WHEELER-STERLING 1895-1910)",
     ..DEFAULT_4
 };
@@ -35,6 +38,7 @@ const TOUGH_BASE: ProjectileProps = ProjectileProps {
     ced: 0.02222,
     braak: 0,
     caphd: 0,
+    nation: "US",
     description: "",
     ..DEFAULT_1
 };
@@ -68,6 +72,7 @@ pub const UPR_6: ProjectileProps = ProjectileProps {
     ced: 0.02222,
     braak: 0,
     caphd: 0,
+    nation: "US",
     description: "MIDVALE \"UNBREAKABLE\" UNCAPPED AP (1895-1910)",
     ..DEFAULT_1
 };
@@ -94,6 +99,7 @@ const _1911_BASE: ProjectileProps = ProjectileProps {
     ced: 0.02222,
     braak: 0,
     caphd: 0,
+    nation: "US",
     description: "",
     ..DEFAULT_1
 };
@@ -136,6 +142,7 @@ const _1930_BASE: ProjectileProps = ProjectileProps {
     braak: 0,
     caphd: 1,
     description: "",
+    nation: "US",
     ..DEFAULT_1
 };
 

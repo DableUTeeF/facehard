@@ -14,31 +14,37 @@ pub const FCMN: ProjectileProps = ProjectileProps {
     bed: 2.129,
     ced: 0.00172,
     description: "USE UNCAPPED GERMAN SPGR.M.BDZ. (POST-1922)",
+    nation: "France",
     ..DEFAULT_5
 };
 
 pub const FPR_1: ProjectileProps = ProjectileProps {
     description: "UNCAPPED CHILLED CAST IRON SHOT/SHELL & ALL COMMON SHELLS (1860-1910)",
+    nation: "France",
     ..DEFAULT_1
 };
 
 pub const FPR_2: ProjectileProps = ProjectileProps {
     description: "SOFT-CAPPED CHILLED CAST IRON APC SHOT/SHELL (1898-1910)",
+    nation: "France",
     ..DEFAULT_2
 };
 
 pub const FPR_3: ProjectileProps = ProjectileProps {
     description: "UNCAPPED STEEL AP SHOT/SHELL",
+    nation: "France",
     ..DEFAULT_3
 };
 
 pub const FPR_4: ProjectileProps = ProjectileProps {
     description: "SOFT-CAPPED SAPC (c.1900-c.1909)",
+    nation: "France",
     ..DEFAULT_4
 };
 
 pub const FPR_5: ProjectileProps = ProjectileProps {
     description: "HARD-CAPPED SAPC (c.1909-45)",
+    nation: "France",
     ..DEFAULT_7
 };
 

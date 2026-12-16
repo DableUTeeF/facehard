@@ -29,6 +29,8 @@ pub struct ArmorProps {
     pub thnchl_fn: fn(f64) -> bool,
     pub ub_fn: fn(f64) -> f64,
     pub qdam_const: (f64, f64),
+    pub description: &'static str,
+    pub nation: &'static str,
 }
 
 impl Default for ArmorProps {
@@ -43,6 +45,8 @@ impl Default for ArmorProps {
             thnchl_fn: |_| false,
             ub_fn: |_| 0.,
             qdam_const: (1., 0.),
+            description: "",
+            nation: "",
         }
     }
 }
@@ -58,6 +62,8 @@ impl ArmorProps {
         thnchl_fn: fn(f64) -> bool,
         ub_fn: fn(f64) -> f64,
         qdam_const: (f64, f64),
+        description: &'static str,
+        nation: &'static str,
     ) -> Self {
         Self {
             harveyize,
@@ -69,6 +75,8 @@ impl ArmorProps {
             thnchl_fn,
             ub_fn,
             qdam_const,
+            description,
+            nation,
         }
     }
     pub fn from_dto(dt: dto::ArmorProps) -> Self {
@@ -88,6 +96,8 @@ impl ArmorProps {
             cmpnd: self.cmpnd,
             softshat: self.softshat,
             thkthn: self.thkthn,
+            description: self.description.to_string(),
+            nation: self.nation.to_string(),
         }
     }
 }
@@ -112,7 +122,8 @@ pub struct ProjectileProps {
     pub braak:i32,
     pub braik:i32,
     pub caphd:i32,
-    pub description: &'static str
+    pub description: &'static str,
+    pub nation: &'static str,
 }
 impl PartialEq for ProjectileProps {
     fn eq(&self, other: &Self) -> bool {
@@ -168,6 +179,7 @@ impl ProjectileProps {
             braik:dt.braik,
             caphd:dt.caphd,
             description: "",
+            nation: "",
         }
     }
     pub fn to_dto(self) -> dto::ProjectileProps{
@@ -191,6 +203,7 @@ impl ProjectileProps {
             braik:self.braik,
             caphd:self.caphd,
             description:self.description.to_string(),
+            nation:self.nation.to_string(),
         }
     }
     pub const fn new(
@@ -211,7 +224,8 @@ impl ProjectileProps {
         ced:f64,
         braak:i32,
         caphd:i32,
-        description: &'static str
+        description: &'static str,
+        nation: &'static str,
     ) -> Self {
         Self {
             plim,
@@ -233,6 +247,7 @@ impl ProjectileProps {
             braik:braak,
             caphd,
             description,
+            nation,
         }
     }
     pub const fn evolve(
@@ -256,6 +271,7 @@ impl ProjectileProps {
         braik: Option<i32>,
         caphd: Option<i32>,
         description: Option<&'static str>,
+        nation: Option<&'static str>,
     ) -> Self {
         Self {
             plim: match plim {
@@ -333,6 +349,10 @@ impl ProjectileProps {
             description: match description {
                 Some(v) => v,
                 None => self.description,
+            },
+            nation: match nation {
+                Some(v) => v,
+                None => self.nation,
             },
         }
     }
