@@ -41,7 +41,7 @@ jobs:
           cache-on-failure: true
 
       - name: Build static site
-        run: nix run .facehasm#build
+        run: nix run facehasm#build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
