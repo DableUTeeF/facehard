@@ -178,3 +178,9 @@ pub struct FaceHard80 {
     pub shtrsflg: bool,
 }
 
+#[wasm_bindgen]
+#[derive(Default, Copy, Clone, Deserialize, Serialize )]
+pub struct RangePenetration{
+    pub range: f64,
+    pub penetration: f64,
+}

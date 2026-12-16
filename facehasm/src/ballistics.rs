@@ -64,7 +64,6 @@ impl ExteriorBallistics {
         interval_s: f64,
         drag_table: DragTable,
         env: BallisticEnvironment,
-        to_imperial: bool,
     ) -> Vec<TrajectoryPoint> {
         // Initialization
         let mut vo = v0_ms;
@@ -72,10 +71,14 @@ impl ExteriorBallistics {
         let mut rg = 0.0;
         let mut ao = env.initial_altitude;
         let mut tt = 0.0;
-        if to_imperial{
-            vo /= 3.28084;
-            ao /= 3.28084;
-        }
+        println!("{} {} {} {} {} {}",
+                v0_ms,
+                angle_deg,
+                caliber_mm,
+                mass_kg,
+                form_factor,
+                interval_s,
+        );
 
         // Ballistic Coefficient (C)
         // C = M / (FF * AD * D^2)
@@ -180,22 +183,6 @@ impl ExteriorBallistics {
             if ao < 0.{
                 break
             }
-        }
-        if to_imperial {
-            // 3.28084
-            let mut pts: Vec<TrajectoryPoint> = vec![];
-            for p in points.clone(){
-                pts.push(
-                    TrajectoryPoint{
-                        tt: p.tt,
-                        rg: p.rg * 3.28084,
-                        ao: p.ao * 3.28084,
-                        vo: p.vo * 3.28084,
-                        ld: p.ld,
-                    }
-                )
-            }
-            return pts
         }
         points
     }

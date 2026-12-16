@@ -1,43 +1,74 @@
-import init, { get_drag_tables, get_projectiles, get_armor, run_preset } from "./pkg/facehasm.js";
+import init, { get_drag_tables, get_projectiles, get_armor, run_preset, calc_pen_ranges } from "./pkg/facehasm.js";
 let wasmReady = init();
-document.getElementById("calculate").addEventListener("click", calculate);
+document.getElementById("calculate-rangepen").addEventListener("click", calculate);
+let chartInstance = null;
+
 
 async function calculate() {
 
-    const diameter = Number(document.getElementById("d").value);
-    const weight = Number(document.getElementById("wt").value);
+    const ta = Number(document.getElementById("ta").value);
+    const wt = Number(document.getElementById("wt").value);
+    const d = Number(document.getElementById("d").value);
+    const vi = Number(document.getElementById("vi").value);
+    const ff = Number(document.getElementById("ff").value);
+    const air_density = Number(document.getElementById("air_density").value);
+    const drag_type = document.getElementById("drag_type").value;
     const armrselect = document.getElementById("armor");
     const projselect = document.getElementById("projectile");
-    let facehasm = await run_preset(armrselect.value, projselect.value);
-    console.log(armrselect.value, projselect.value, facehasm);
+    let params = {
+        ta: ta | 12,
+        d: d | 15,
+        wt: wt | 1910,
+        vi: vi | 2500,
+        ff: ff | 1,
+        air_density: air_density ?? 1.2225,
+        drag_type: drag_type,
+    };
+    console.log(armrselect.value, projselect.value, params)
+    let range_pen = await calc_pen_ranges(armrselect.value, projselect.value, params)
+    console.log(range_pen)
+    if (chartInstance) {
+        chartInstance.destroy();
+    }
 
-
-    const labels = [0, 1, 2, 3, 4, 5];
     const datasets = [
-        { label: "Line 1", data: [1, 3, 2, 5, 4, 6], borderColor: "red" },
-        { label: "Line 2", data: [2, 2, 4, 3, 5, 4], borderColor: "blue" },
-        { label: "Line 3", data: [3, 4, 3, 4, 3, 5], borderColor: "green" },
-        { label: "Line 4", data: [5, 3, 4, 2, 3, 1], borderColor: "orange" }
+        {
+            label: "Line 1",
+            data: range_pen.map(rp => ({
+                x: rp.range,
+                y: rp.penetration
+            })),
+            borderColor: "red"
+        }
     ];
-    new Chart(document.getElementById("chart"), {
+
+    chartInstance = new Chart(document.getElementById("chart"), {
         type: "line",
-        data: { labels, datasets },
+        data: { datasets },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                x: { title: { display: true, text: "X" } },
-                y: { title: { display: true, text: "Y" } }
+                x: {
+                    type: "linear",
+                    ticks: { precision: 0, stepSize: 1 },
+                    title: { display: true, text: "X" },
+                    grid: { color: "#334155" }
+                },
+                y: {
+                    title: { display: true, text: "Y" },
+                    grid: { color: "#334155" }
+                }
             }
         }
     });
-
 }
 async function g(){
     await wasmReady
     let proj = await get_projectiles();
     let armr = await get_armor();
-    // console.log(armr)
+    let drag_type = await get_drag_tables();
+    console.log(drag_type)
 
     const armrselect = document.getElementById("armor");
     armr.forEach(fruit => {
@@ -56,6 +87,17 @@ async function g(){
         projselect.appendChild(option);
     });
     projselect.value = proj[16].description;
+
+    const projtypeselect = document.getElementById("drag_type");
+    drag_type.forEach(prj => {
+        const option = document.createElement("option");
+        option.value = prj.name;
+        option.textContent = prj.name;
+        projtypeselect.appendChild(option);
+    });
+    projtypeselect.value = drag_type[0].name;
+    let facehasm = await run_preset(armrselect.value, projselect.value);
+    console.log(armrselect.value, projselect.value, facehasm);
 
     // let dragTable = get_drag_tables();
     // console.log(dragTable)

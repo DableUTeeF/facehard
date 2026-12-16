@@ -1438,8 +1438,12 @@ impl FaceHard80 {
             * (self.obrad.sin().powi(2) - self.exrad.sin().powi(2));
 
         let ke2 = kevspr - keobmnsex;
-
-        assert!(ke2 >= 0.0, "Negative KE after deflection");
+        if ke2 < 0.0{
+            let obrad = self.obrad;
+            let exrad = self.exrad;
+            let ob = self.ob;
+            assert!(ke2 >= 0.0, "Negative KE after deflection {kevspr} {keobmnsex} {obrad} {exrad} {ob}");
+        }
 
         let v2 = (ke2 / (0.5 * self.proj.wb)).sqrt();
 

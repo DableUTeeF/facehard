@@ -12,6 +12,9 @@ pub const MS: [f64; 18] = [
 //  Conversions and Constants
 pub const RAD_TO_DEG: f64 = 57.29578;
 pub const DEG_TO_RAD: f64 = 0.01745329237161969;
+pub const METER_TO_FOOT: f64 = 3.28084;
+pub const MM_TO_INCH: f64 = 0.0393701;
+pub const KG_TO_LB: f64 = 2.20462;
 
 
 //  FH80SBM1.BAS: SUB INITVALHDR

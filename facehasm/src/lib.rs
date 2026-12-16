@@ -1,5 +1,7 @@
 use wasm_bindgen::prelude::*;
 use serde_json::{json, Value, Map};
+use web_sys::console;
+use crate::constants::{KG_TO_LB, METER_TO_FOOT, MM_TO_INCH, RAD_TO_DEG};
 
 pub mod facehard80;
 pub mod constants;
@@ -12,8 +14,15 @@ pub mod dto;
 
 #[wasm_bindgen]
 pub fn get_drag_tables()-> Result<JsValue, JsError>{
-    let result =  vec![
+    let result = vec![
         types::DragTable::parse_const(ballistics::drag_table::DRAG_KD2),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_KD8),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_LAV1938),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_LAW1940),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_ARROW),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_SPHERE),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_KD7),
+        types::DragTable::parse_const(ballistics::drag_table::DRAG_GAVRE),
     ];
     serde_wasm_bindgen::to_value(&result).map_err(|e| JsError::new(&format!("serialize: {e}")))
 }
@@ -62,10 +71,103 @@ pub fn run_preset(armr: JsValue, proj: JsValue, )-> Result<JsValue, JsError>{
 pub fn calc_pen_ranges(
     armr: JsValue,
     proj: JsValue,
-    ta: JsValue,
-    d: JsValue,
-    wt: JsValue,
-    vi: JsValue,
+    params: JsValue,
 )-> Result<JsValue, JsError> {
+    /*
+        ta: ta | 12,
+        d: d | 15,
+            wt: wt | 1910,
+            vi: vi | 2500,
+            ff: ff | 1,
+            air_density: air_density ?? 1.2225,
+            drag_type: drag_type ?? 8,
+     */
+    console_error_panic_hook::set_once();
+
+    let armr_props: Result<String, JsError> = serde_wasm_bindgen::from_value(armr).map_err(|e| JsError::new(&format!("serialize: {e}")));
+    let proj_props: Result<String, JsError> = serde_wasm_bindgen::from_value(proj).map_err(|e| JsError::new(&format!("serialize: {e}")));
+    let params_cvt: Result<Value, JsError> = serde_wasm_bindgen::from_value(params).map_err(|e| JsError::new(&format!("serialize: {e}")));
+
+    let env = ballistics::BallisticEnvironment {
+        air_density_factor: 1.,
+        density_function_type: 2,
+        ..ballistics::BallisticEnvironment::default()
+    };
+    let param_json = params_cvt?;
+    let ta = param_json["ta"].as_f64().unwrap();
+    let v0 = param_json["vi"].as_f64().unwrap() / METER_TO_FOOT;
+    let d = param_json["d"].as_f64().unwrap();
+    let d_mm = d / MM_TO_INCH;
+    let wt = param_json["wt"].as_f64().unwrap();
+    let wt_kg = wt / KG_TO_LB;
+    let ff = param_json["ff"].as_f64().unwrap();  // i=1.02 relative to Projectile Type 2
+    let projectile = types::Projectile::new(
+        projectile::props::get_proj_props(proj_props?.as_str()),
+        d,
+        wt,
+        None,
+    );
+    let armor_props: types::ArmorProps = armor::props::get_armor_prop(armr_props?.as_str());
+    let binary_search = |projectile: types::Projectile, ob: f64, vs: f64| -> f64 {
+        let (mut low, mut high) = (0.1, 60.);
+        for i in 0..=14 {
+            let mid = (low + high) / 2.;
+            let mut facehard = facehard80::FaceHard80::default();
+            let target_armor = types::Armor::new(
+                armor_props,
+                mid,
+                1.,
+            );
+            let vlmt = (&mut facehard).run_preset(
+                target_armor, projectile, ob, vs,
+            );
+            if vlmt < vs {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        (low + high) / 2.
+    };
+    let mut output: Vec<dto::RangePenetration> = vec![];
+    let drag_table = types::DragTable::parse_const(ballistics::drag_table::get_drag_by_name(param_json["drag_type"].as_str().unwrap()));
+    for i in 0..=40{
+        let eb = ballistics::ExteriorBallistics { df_base: param_json["air_density"].as_f64().unwrap() };
+        let results = eb.run_integration(
+            v0,
+            i as f64,
+            d_mm,
+            wt_kg,
+            ff,
+            0.1,
+            drag_table.clone(),
+            env.clone(),
+        );
+        let last = results.last().unwrap();
+        // console::log_1(&format!("Value: {} {} {}",
+        //                         -last.ld * RAD_TO_DEG,
+        //                         last.vo * METER_TO_FOOT,
+        //                         last.rg,
+        // ).into());
+        let thk = binary_search(
+            projectile,
+            -last.ld * RAD_TO_DEG,
+            last.vo * METER_TO_FOOT,
+        );
+        console::log_1(&format!("Value: {} {} {} {} {} {} {} {} {}",
+                                i as f64,
+                                v0,
+                                d_mm,
+                                wt_kg,
+                                ff,
+                                -last.ld * RAD_TO_DEG,
+                                last.vo * METER_TO_FOOT,
+                                last.rg,
+                                thk,
+        ).into());
+        output.push(dto::RangePenetration{ range: last.rg / METER_TO_FOOT, penetration: thk })
+    }
+
+    serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
 
 }

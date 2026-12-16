@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WG Lag Check</title>
   <link rel="stylesheet" href="./s2.css" />
+  <script type="module" src="./app.js"></script>
 </head>
 
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
-<main class="mx-auto max-w-7xl px-6 md:px-12 py-8 space-y-8">
+<main class="mx-16 px-6 md:px-12 py-8 space-y-8">
 
   <header class="space-y-1">
     <h1 class="text-4xl font-semibold tracking-tight">FaceHasm</h1>
@@ -18,128 +18,219 @@
     </p>
   </header>
 
-  <!-- Configuration -->
-  <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="min-[1200px]:grid min-[1200px]:grid-cols-2 gap-6">
 
-    <!-- Armor -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
-      <div>
-        <h2 class="text-lg font-semibold">Armor</h2>
-        <p class="text-sm text-slate-400">Target armor properties</p>
-      </div>
+    <!-- Left: Configuration -->
+    <div class="space-y-6">
 
-      <div class="space-y-2">
-        <label for="armor" class="block text-sm font-medium">Armor type</label>
-        <select id="armor"
-                class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3">
-          <option value="" selected disabled>Choose target armor</option>
-        </select>
-      </div>
+      <!-- Armor and Projectile -->
+      <section class="grid grid-cols-1 md:grid-cols-2 min-[1200px]:grid-cols-1 gap-6">
 
-      <div class="space-y-2">
-        <label for="ta" class="block text-sm font-medium">Thickness</label>
-        <div class="relative">
-          <input type="number" id="ta" placeholder="eg. 12" step="any"
-                 class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">in</span>
-        </div>
-      </div>
-    </div>
+        <!-- Armor -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold">Armor</h2>
+            <p class="text-slate-400 text-sm">Target armor properties</p>
+          </div>
 
-    <!-- Projectile -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
-      <div>
-        <h2 class="text-lg font-semibold">Projectile</h2>
-        <p class="text-sm text-slate-400">Projectile specifications</p>
-      </div>
+          <div class="space-y-2">
+            <label for="armor" class="block text-sm font-medium">Armor type</label>
+            <select id="armor"
+                    class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3">
+              <option value="" selected disabled>Choose target armor</option>
+            </select>
+          </div>
 
-      <div class="space-y-2">
-        <label for="projectile" class="block text-sm font-medium">Projectile type</label>
-        <select id="projectile"
-                class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3">
-          <option value="" selected disabled>Choose projectile type</option>
-        </select>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <label for="d" class="block text-sm font-medium">Diameter</label>
-          <div class="relative">
-            <input type="number" id="d" placeholder="e.g. 15" step="any"
-                   class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">in</span>
+          <div class="space-y-2">
+            <label for="ta" class="block text-sm font-medium">Thickness</label>
+            <div class="relative">
+              <input type="number" id="ta" placeholder="eg. 12" step="any"
+                     class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">in</span>
+            </div>
           </div>
         </div>
 
-        <div class="space-y-2">
-          <label for="wt" class="block text-sm font-medium">Weight</label>
-          <div class="relative">
-            <input type="number" id="wt" placeholder="e.g. 1910" step="any"
-                   class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">lb</span>
+        <!-- Projectile -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold">Projectile</h2>
+            <p class="text-slate-400 text-sm">Projectile specifications</p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="projectile" class="block text-sm font-medium">Projectile type</label>
+            <select id="projectile"
+                    class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3">
+              <option value="" selected disabled>Choose projectile type</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="d" class="block text-sm font-medium">Diameter</label>
+              <div class="relative">
+                <input type="number" id="d" placeholder="e.g. 15" step="any"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">in</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="wt" class="block text-sm font-medium">Weight</label>
+              <div class="relative">
+                <input type="number" id="wt" placeholder="e.g. 1910" step="any"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">lb</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <!-- Impact Conditions -->
-  <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
-    <div>
-      <h2 class="text-lg font-semibold">Impact Conditions</h2>
-      <p class="text-sm text-slate-400">Projectile impact parameters</p>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div class="space-y-2">
-        <label for="vs" class="block text-sm font-medium">
-          Striking velocity
-        </label>
-        <div class="relative">
-          <input type="number" id="vs" placeholder="e.g. 2500" step="any"
-                 class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">ft/s</span>
+      <!-- Impact Conditions -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <!-- Tabs -->
+        <div class="flex border-b border-slate-800">
+          <button
+                  id="tab-range"
+                  class="px-6 py-4 text-sm font-medium border-b-2 border-blue-500 text-blue-400"
+                  onclick="switchTab('range')">
+            Range Table
+          </button>
+          <button
+                  id="tab-original"
+                  class="px-6 py-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200"
+                  onclick="switchTab('original')">
+            Original FaceHard80
+          </button>
         </div>
+        <script>
+          function switchTab(tab) {
+            const tabs = {
+              original: {
+                button: document.getElementById("tab-original"),
+                panel: document.getElementById("panel-original")
+              },
+              range: {
+                button: document.getElementById("tab-range"),
+                panel: document.getElementById("panel-range")
+              }
+            };
+            for (const [name, elements] of Object.entries(tabs)) {
+              const active = name === tab;
+              elements.panel.classList.toggle("hidden", !active);
+              elements.button.classList.toggle("border-blue-500", active);
+              elements.button.classList.toggle("text-blue-400", active);
+              elements.button.classList.toggle("border-transparent", !active);
+              elements.button.classList.toggle("text-slate-400", !active);
+            }
+          }
+
+        </script>
+        <!-- Original FaceHard80 -->
+        <section id="panel-original" class="hidden p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold">Impact Conditions</h2>
+            <p class="text-slate-400 text-sm">Projectile impact parameters</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="vs" class="block text-sm font-medium">Striking velocity</label>
+              <div class="relative">
+                <input type="number" id="vs" placeholder="e.g. 2500" step="any"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">ft/s</span>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label for="ob" class="block text-sm font-medium">Impact angle</label>
+              <div class="relative">
+                <input type="number" id="ob" placeholder="e.g. 0" step="any"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">deg</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button id="calculate-original"
+                    class="w-full sm:w-auto px-8 py-3 m-4 bg-blue-600 hover:bg-blue-500
+                  active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors
+                  focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
+              Calculate
+            </button>
+          </div>
+
+        </section>
+        <!-- Range Table -->
+        <section id="panel-range" class="p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold">Range Table</h2>
+            <p class="text-slate-400 text-sm">Configure range table parameters</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="vi" class="block text-sm font-medium">Initial velocity</label>
+              <div class="relative">
+                <input type="number" id="vi" placeholder="e.g. 2500" step="any"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">ft/s</span>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label for="air_density" class="block text-sm font-medium">Air Density</label>
+              <div class="relative">
+                <input type="number" id="air_density" placeholder="1.2225" step="any" value="1.2225"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">kg/m&sup3;</span>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label for="drag_type" class="block text-sm font-medium">Drag type</label>
+              <select id="drag_type"
+                      class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3">
+                <option value="" selected disabled>Choose drag type</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label for="ff" class="block text-sm font-medium">Form Factor Multiplier</label>
+              <div class="relative">
+                <input type="number" id="ff" placeholder="e.g. 1" step="any" value="1"
+                       class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button id="calculate-rangepen"
+                    class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500
+                  active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors
+                  focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
+              Calculate
+            </button>
+          </div>
+
+        </section>
       </div>
 
-      <div class="space-y-2">
-        <label for="ob" class="block text-sm font-medium">
-          Impact angle
-        </label>
-        <div class="relative">
-          <input type="number" id="ob" placeholder="e.g. 0" step="any"
-                 class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-12" />
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">deg</span>
+    </div>
+
+    <!-- Right: Results -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5 min-w-0">
+      <div>
+        <h2 class="text-lg font-semibold">Results</h2>
+        <p class="text-slate-400 text-sm">Calculation output</p>
+      </div>
+
+      <div id="result-output" class="space-y-4">
+        <div class="w-full h-96 min-[2000px]:h-[80vh]">
+          <canvas id="chart"></canvas>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
       </div>
-    </div>
+    </section>
 
-    <div class="flex justify-end pt-2">
-      <button id="calculate"
-              class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
-        Calculate
-      </button>
-    </div>
-  </section>
-
-  <!-- Results -->
-  <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
-    <div>
-      <h2 class="text-lg font-semibold">Results</h2>
-      <p class="text-sm text-slate-400">Calculation output</p>
-    </div>
-
-    <!-- Calculation output: populate with app.js -->
-    <div id="result-output" class="space-y-4">
-      <div class="w-full h-96">
-        <canvas id="chart"></canvas>
-      </div>
-      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    </div>
-  </section>
-
+  </div>
 </main>
 
-<script type="module" src="./app.js"></script>
 </body>
 </html>
