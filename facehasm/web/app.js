@@ -51,12 +51,12 @@ async function calculate() {
             scales: {
                 x: {
                     type: "linear",
-                    ticks: { precision: 0, stepSize: 1 },
-                    title: { display: true, text: "X" },
+                    ticks: { precision: 0, stepSize: 1000 },
+                    title: { display: true, text: "Range (yards)" },
                     grid: { color: "#334155" }
                 },
                 y: {
-                    title: { display: true, text: "Y" },
+                    title: { display: true, text: "Penetration (inches)" },
                     grid: { color: "#334155" }
                 }
             }

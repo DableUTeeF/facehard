@@ -165,7 +165,7 @@ pub fn calc_pen_ranges(
                                 last.rg,
                                 thk,
         ).into());
-        output.push(dto::RangePenetration{ range: last.rg / METER_TO_FOOT, penetration: thk })
+        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: thk })
     }
 
     serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
