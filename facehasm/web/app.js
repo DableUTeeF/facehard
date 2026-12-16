@@ -16,11 +16,11 @@ async function calculate() {
     const armrselect = document.getElementById("armor");
     const projselect = document.getElementById("projectile");
     let params = {
-        ta: ta | 12,
-        d: d | 15,
-        wt: wt | 1910,
-        vi: vi | 2500,
-        ff: ff | 1,
+        ta: ta,
+        d: d,
+        wt: wt,
+        vi: vi,
+        ff: ff,
         air_density: air_density ?? 1.2225,
         drag_type: drag_type,
     };
@@ -51,7 +51,7 @@ async function calculate() {
             scales: {
                 x: {
                     type: "linear",
-                    ticks: { precision: 0, stepSize: 1000 },
+                    ticks: { precision: 0, stepSize: 2000 },
                     title: { display: true, text: "Range (yards)" },
                     grid: { color: "#334155" }
                 },

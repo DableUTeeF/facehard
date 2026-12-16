@@ -131,6 +131,10 @@ pub fn calc_pen_ranges(
     };
     let mut output: Vec<dto::RangePenetration> = vec![];
     let drag_table = types::DragTable::parse_const(ballistics::drag_table::get_drag_by_name(param_json["drag_type"].as_str().unwrap()));
+    console::log_1(&format!("Value: {}",
+                            drag_table.name,
+    ).into());
+
     for i in 0..=40{
         let eb = ballistics::ExteriorBallistics { df_base: param_json["air_density"].as_f64().unwrap() };
         let results = eb.run_integration(
