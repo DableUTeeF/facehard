@@ -110,8 +110,31 @@ pub struct ProjectileProps {
     pub bed:f64,
     pub ced:f64,
     pub braak:i32,
+    pub braik:i32,
     pub caphd:i32,
     pub description: &'static str
+}
+impl PartialEq for ProjectileProps {
+    fn eq(&self, other: &Self) -> bool {
+        self.plim==other.plim &&
+        self.pdam==other.pdam &&
+        self.shatres==other.shatres &&
+        self.apcap==other.apcap &&
+        self.critagl==other.critagl &&
+        self.nsdamagl==other.nsdamagl &&
+        self.bend==other.bend &&
+        self.cardonald==other.cardonald &&
+        self.ltcase==other.ltcase &&
+        self.ald==other.ald &&
+        self.bld==other.bld &&
+        self.cld==other.cld &&
+        self.aed==other.aed &&
+        self.bed==other.bed &&
+        self.ced==other.ced &&
+        self.braak==other.braak &&
+        self.braik==other.braik &&
+        self.caphd==other.caphd
+    }
 }
 
 // impl Default for ProjectileProps {
@@ -142,6 +165,7 @@ impl ProjectileProps {
             bed:dt.bed,
             ced:dt.ced,
             braak:dt.braak,
+            braik:dt.braik,
             caphd:dt.caphd,
             description: "",
         }
@@ -164,6 +188,7 @@ impl ProjectileProps {
             bed:self.bed,
             ced:self.ced,
             braak:self.braak,
+            braik:self.braik,
             caphd:self.caphd,
             description:self.description.to_string(),
         }
@@ -205,6 +230,7 @@ impl ProjectileProps {
             bed,
             ced,
             braak,
+            braik:braak,
             caphd,
             description,
         }
@@ -227,6 +253,7 @@ impl ProjectileProps {
         bed: Option<f64>,
         ced: Option<f64>,
         braak: Option<i32>,
+        braik: Option<i32>,
         caphd: Option<i32>,
         description: Option<&'static str>,
     ) -> Self {
@@ -295,6 +322,10 @@ impl ProjectileProps {
                 Some(v) => v,
                 None => self.braak,
             },
+            braik: match braik {
+                Some(v) => v,
+                None => self.braik,
+            },
             caphd: match caphd {
                 Some(v) => v,
                 None => self.caphd,
@@ -311,17 +342,18 @@ impl ProjectileProps {
 pub struct Armor {
     pub props: ArmorProps,
     pub ta: f64,
+    pub tp: f64,
+    pub td: f64,
     pub q: f64,
     pub ub: f64,
     pub qdam: f64,
     pub thnchl: bool,
     pub tpcal: f64,
-    pub td: f64,
     pub teff: f64,
-    pub thkthin: f64,
     pub thin: f64,
     pub truthin: f64,
     pub softqpmax: f64,
+    pub bkeff: f64,
 }
 
 impl Armor{
@@ -332,16 +364,19 @@ impl Armor{
     ) -> Self {
         // todo: FaceHard80/FH80MAIN.BAS:292
         let q = (props.q_fn)(ta);
-        let tpcal = ta * q / d;
+        let tp = ta * q;
+        let tpcal = tp / d;
         let qdam = (q * props.qdam_const.0) + props.qdam_const.1;
-        let mut thkthin = 0.55;
+        let mut thin = 0.55;
         if props.thkthn == 1 {
-            thkthin = 0.35;
+            thin = 0.35;
         } else if props.thkthn == 2 {
-            thkthin = 0.45;
+            thin = 0.45;
         }
+        let truthin = thin - 0.1;
         Self{
             ta,
+            tp,
             q,
             ub: (props.ub_fn)(ta),
             qdam,
@@ -349,9 +384,8 @@ impl Armor{
             tpcal,
             td: ta * qdam,
             teff: tpcal,  // todo: FaceHard80/FH80MAIN.BAS:434
-            thkthin,
-            thin: thkthin,
-            truthin: thkthin - 0.1,
+            thin,
+            truthin,
             softqpmax: if ta > 8.0 { 0.95 } else {1.},
             props,
             ..Self::default()
@@ -368,7 +402,6 @@ impl Armor{
             tpcal: dt.tpcal,
             td: dt.td,
             teff: dt.teff,
-            thkthin: dt.thkthin,
             thin: dt.thin,
             truthin: dt.truthin,
             softqpmax: dt.softqpmax,
@@ -386,7 +419,6 @@ impl Armor{
             tpcal: self.tpcal,
             td: self.td,
             teff: self.teff,
-            thkthin: self.thkthin,
             thin: self.thin,
             truthin: self.truthin,
             softqpmax: self.softqpmax,
@@ -399,7 +431,8 @@ pub struct Projectile {
     pub props: ProjectileProps,
     pub d: f64,
     pub hard: i32,
-    pub caphdrmv: i32,
+    pub bend: i32,
+    pub caphdrmv: bool,
     pub caphdloss: f64,
     pub wt: f64,
     pub wb: f64,
@@ -407,7 +440,11 @@ pub struct Projectile {
     pub wbsave: f64,
     pub wchwt: f64,
     pub wwt: f64,
-
+    pub wrmv: bool,
+    pub den: f64,
+    pub lcmod: f64,
+    pub shatmult: f64,
+    pub ndap: f64,
 }
 impl Projectile{
     pub fn new(
@@ -419,7 +456,7 @@ impl Projectile{
         // todo: FaceHard80/FH80MAIN.BAS:434
         Self {
             hard: props.apcap,
-            caphdrmv: 0,
+            caphdrmv: false,
             caphdloss: 0.,
             wt,
             wb: wb.unwrap_or(wt*0.95),
@@ -429,6 +466,7 @@ impl Projectile{
             wwt: 0.,
             props,
             d,
+            den: (wt / (d * d * d)).powf(0.2),
             ..Self::default()
         }
     }
@@ -445,6 +483,12 @@ impl Projectile{
             wbsave:dt.wbsave,
             wchwt:dt.wchwt,
             wwt:dt.wwt,
+            wrmv:dt.wrmv,
+            bend:dt.bend,
+            den:dt.den,
+            lcmod:dt.lcmod,
+            shatmult:dt.shatmult,
+            ndap:dt.ndap,
         }
     }
     pub fn to_dto(self) -> dto::Projectile {
@@ -460,6 +504,12 @@ impl Projectile{
             wbsave:self.wbsave,
             wchwt:self.wchwt,
             wwt:self.wwt,
+            wrmv:self.wrmv,
+            bend:self.bend,
+            den:self.den,
+            lcmod:self.lcmod,
+            shatmult:self.shatmult,
+            ndap:self.ndap,
         }
     }
 }

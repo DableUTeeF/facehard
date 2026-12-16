@@ -127,6 +127,7 @@ class FaceHard80:
         self.vnplug = 0
         self.hf = 1
         self.skipshtr = 0
+        self.bkeff = 0  # todo
 
     def thinselect(self):
         if self.thkthn == 1:
@@ -135,7 +136,6 @@ class FaceHard80:
             self.thin = 0.45
         else:
             self.thin = 0.55
-
 
     def apply_armor(self, armor_type, ta):
         self.armr = armor_type
@@ -147,8 +147,7 @@ class FaceHard80:
         self.thinselect()
         self.tp = self.ta * self.q
         self.td = self.ta * self.qdam
-        self.wd, self.cmt, self.mtlback, self.nbk = 0, 0, 0, 0
-        self.btp, self.qbk, self.bkeff, self.teff = 0, 0, 0, self.tp
+        self.bkeff, self.teff =  0, self.tp
 
         self.tpcal = self.tp / self.d
 
@@ -242,14 +241,14 @@ class FaceHard80:
         self.braik = self.braak
 
     def shatter_logic(self,):
-        shat = 0
-        shatprt = 0
-        cart = self.cartwl
-        nsshat = 0
-        tothnflg = 0  # 'SOME PLATES TOO THIN TO DAMAGE STEEL PROJ MUCH IF SET TO 1
+        self.shat = 0
+        self.shatprt = 0
+        self.cart = self.cartwl
+        self.nsshat = 0
+        self.tothnflg = 0  # 'SOME PLATES TOO THIN TO DAMAGE STEEL PROJ MUCH IF SET TO 1
         if ((self.td / self.d) / math.cos(self.obrad)) < .25:
-            tothnflg = 1
-        if (self.shatres != 2 or (self.shatres == 2 and self.hard == 1 and self.ob < 20.)) and (tothnflg == 1):
+            self.tothnflg = 1
+        if (self.shatres != 2 or (self.shatres == 2 and self.hard == 1 and self.ob < 20.)) and (self.tothnflg == 1):
             if self.cmpnd == 1:
                 self.skipshtr = 2
             else:
@@ -282,22 +281,21 @@ class FaceHard80:
 
         toothick = 1 if (self.ta / self.d) >= 0.67 else 0
         if self.hard in [0, -1]:
-            shat = 1
+            self.shat = 1
         elif self.hard == 1:
             if self.ob > 20.0 or self.softshat == 1:
-                shat = 1
+                self.shat = 1
         elif self.hard == 3:
             if self.softshat == 1 and toothick == 1 and self.ob > 30.0:
-                shat = 1
+                self.shat = 1
         elif self.caphd == 1 and self.hard == 2:
-            shat = 1
+            self.shat = 1
 
-        if shat == 1:
+        if self.shat == 1:
             if self.hard == 1 and ((self.softshat == 2 and self.cardonald < 2) or self.softshat == 1) and self.ob <= 20.0:
-                nsshat = 1
+                self.nsshat = 1
             elif self.hard == -1 and self.softshat == 0 and self.ob <= 20.0:
-                nsshat = 4
-        self.shat, self.nsshat, self.cart = shat, nsshat, cart
+                self.nsshat = 4
 
         self.castironcmpnd()
         self.ironproj()
