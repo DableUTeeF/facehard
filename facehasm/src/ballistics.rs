@@ -71,14 +71,6 @@ impl ExteriorBallistics {
         let mut rg = 0.0;
         let mut ao = env.initial_altitude;
         let mut tt = 0.0;
-        println!("{} {} {} {} {} {}",
-                v0_ms,
-                angle_deg,
-                caliber_mm,
-                mass_kg,
-                form_factor,
-                interval_s,
-        );
 
         // Ballistic Coefficient (C)
         // C = M / (FF * AD * D^2)

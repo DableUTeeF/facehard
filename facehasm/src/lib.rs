@@ -269,7 +269,7 @@ pub fn calc_ob_pen(
             -last.ld * RAD_TO_DEG,
             last.vo * METER_TO_FOOT,
         );
-        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: ta, vs:  last.vo * METER_TO_FOOT, ob: dgr})
+        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: dgr, vs:  last.vo * METER_TO_FOOT, ob: -last.ld * RAD_TO_DEG + dgr})
     }
     serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
 

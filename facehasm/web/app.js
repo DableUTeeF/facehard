@@ -132,6 +132,7 @@ async function calculate() {
     } else {
         range_pen_vals = await calc_pen_ranges(armrselect.value, chosen_projectile, params)
     }
+    console.log(range_pen_vals)
     if (chartInstance) {
         chartInstance.destroy();
     }
@@ -153,15 +154,27 @@ async function calculate() {
         },
     ];
     if (show_ob_fixed_r){
-        datasets = [{
-            label: "Range",
-            data: range_pen_vals.map(rp => ({
-                y: rp.range,
-                x: rp.ob,
-            })),
-            borderColor: "#fb923c",
-            yAxisID: 'pen',
-        }];
+        datasets = [
+            {
+                label: "Initial Angle",
+                data: range_pen_vals.map(rp => ({
+                    x: rp.range,
+                    y: rp.penetration,
+                })),
+                borderColor: "#fb923c",
+                yAxisID: 'pen',
+            },
+            {
+                label: "Impact Angle (includes angle of fall)",
+                data: range_pen_vals.map(rp => ({
+                    x: rp.range,
+                    y: rp.ob,
+                })),
+                borderColor: "#a78bfa",
+                yAxisID: 'pen',
+            },
+        ];
+        console.log(datasets)
     }
     /*
 Primary data line	#38bdf8	sky-400
@@ -231,13 +244,13 @@ Highlight / warning	#facc15	yellow-400
             scales: {
                 x: {
                     type: "linear",
-                    ticks: { precision: 0, stepSize: show_ob_fixed_r ? 0 : 500 },
-                    title: { display: true, text: show_ob_fixed_r ? "Maximum Impact Angle to Penetrate (degrees)" : "Range (yards)" },
+                    ticks: { precision: 0, stepSize:  500 },
+                    title: { display: true, text: "Range (yards)" },
                     grid: { color: "#334155" }
                 },
                 pen: {
-                    ticks: { precision: 0, stepSize: show_ob_fixed_r ? 1000 : 1 },
-                    title: { display: true, text: show_ob_fixed_r ? "Range (yards)" : "Penetration (inches)" },
+                    ticks: { precision: 0},
+                    title: { display: true, text: "Penetration (inches)" },
                     grid: { color: "#334155" }
                 },
                 vs: {

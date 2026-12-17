@@ -345,3 +345,31 @@ pub fn get_projectiles(name: &str) -> Projectile {
         _ => RT22,
     }
 }
+
+pub fn get_projectiles2(name: i32) -> Projectile {
+    match name {
+        1 => RT1,
+        2 => RT2,
+        3 => RT3,
+        4 => RT4,
+        5 => RT5,
+        6 => RT6,
+        7 => RT7,
+        8 => RT8,
+        9 => RT9,
+        10 => RT10,
+        11 => RT11,
+        12 => RT12,
+        13 => RT13,
+        14 => RT14,
+        15 => RT15,
+        16 => RT16,
+        17 => RT17,
+        18 => RT18,
+        19 => RT19,
+        20 => RT20,
+        21 => RT21,
+        22 => RT22,
+        _ => RT22,
+    }
+}
