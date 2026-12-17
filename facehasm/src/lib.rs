@@ -1,3 +1,4 @@
+use std::any::Any;
 use wasm_bindgen::prelude::*;
 use serde_json::{json, Value, Map};
 use web_sys::console;
@@ -67,6 +68,7 @@ pub fn run_preset(armr: JsValue, proj: JsValue, )-> Result<JsValue, JsError>{
     serde_wasm_bindgen::to_value(&facehard80::FaceHard80::to_dto(facehard)).map_err(|e| JsError::new(&format!("serialize: {e}")))
 }
 
+
 #[wasm_bindgen]
 pub fn calc_pen_ranges(
     armr: JsValue,
@@ -98,6 +100,7 @@ pub fn calc_pen_ranges(
     let v0 = param_json["vi"].as_f64().unwrap() / METER_TO_FOOT;
     let d = param_json["d"].as_f64().unwrap();
     let d_mm = d / MM_TO_INCH;
+    let ob_k = param_json["ob_k"].as_f64().unwrap();
     let wt = param_json["wt"].as_f64().unwrap();
     let wt_kg = wt / KG_TO_LB;
     let ff = param_json["ff"].as_f64().unwrap();  // i=1.02 relative to Projectile Type 2
@@ -110,6 +113,16 @@ pub fn calc_pen_ranges(
     let armor_props: types::ArmorProps = armor::props::get_armor_prop(armr_props?.as_str());
     let binary_search = |projectile: types::Projectile, ob: f64, vs: f64| -> f64 {
         let (mut low, mut high) = (0.1, 60.);
+        /*
+'PENTP=0 NO HOLING OF PLATE: Only impact shock & plate distortion damage behind plate
+'PENTP=1 NO HOLING OF PLATE: Impact shock & plate distortion & thrown splinters cause
+'PENTP=2 PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT INTACT PROJECTILE REJECTED
+'PENTP=3 PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT DAMAGED PROJECTILE REJECTED
+'PENTP=4 PARTIAL PENETRATION: Broken-up lower body (= 50% body weight) penetrates, but projectile nose ricochets (Major damage behind plate if filler explodes/burns)
+'PENTP=5 PARTIAL PENETRATION: Broken-up nose & upper body (= 50% body weight) penetrate, but projectile lower body rejected (Filler rarely has any effect behind plate)
+'PENTP=6 COMPLETE PENETRATION ACHIEVED: If Exit Angle > 0, Delta Plug pieces ejected
+         */
+        let mut pntp: i32 = 0;
         for i in 0..=14 {
             let mid = (low + high) / 2.;
             let mut facehard = facehard80::FaceHard80::default();
@@ -119,14 +132,17 @@ pub fn calc_pen_ranges(
                 1.,
             );
             let vlmt = (&mut facehard).run_preset(
-                target_armor, projectile, ob, vs,
+                target_armor, projectile, ob+ob_k, vs,
             );
-            if vlmt < vs {
+            if vlmt < vs && facehard.pentp == 6{
                 low = mid;
             } else {
                 high = mid;
             }
+            pntp = facehard.pentp;
+
         }
+        // console::log_1(&format!("{pntp}").into());
         (low + high) / 2.
     };
     let mut output: Vec<dto::RangePenetration> = vec![];
@@ -158,18 +174,18 @@ pub fn calc_pen_ranges(
             -last.ld * RAD_TO_DEG,
             last.vo * METER_TO_FOOT,
         );
-        console::log_1(&format!("Value: {} {} {} {} {} {} {} {} {}",
-                                i as f64,
-                                v0,
-                                d_mm,
-                                wt_kg,
-                                ff,
-                                -last.ld * RAD_TO_DEG,
-                                last.vo * METER_TO_FOOT,
-                                last.rg,
-                                thk,
-        ).into());
-        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: thk })
+        // console::log_1(&format!("Value: {} {} {} {} {} {} {} {} {}",
+        //                         i as f64,
+        //                         v0,
+        //                         d_mm,
+        //                         wt_kg,
+        //                         ff,
+        //                         -last.ld * RAD_TO_DEG,
+        //                         last.vo * METER_TO_FOOT,
+        //                         last.rg,
+        //                         thk,
+        // ).into());
+        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: thk, vs:  last.vo * METER_TO_FOOT, ob: (-last.ld * RAD_TO_DEG) + ob_k})
     }
 
     serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))

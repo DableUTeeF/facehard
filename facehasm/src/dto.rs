@@ -183,4 +183,6 @@ pub struct FaceHard80 {
 pub struct RangePenetration{
     pub range: f64,
     pub penetration: f64,
+    pub vs: f64,
+    pub ob: f64,
 }

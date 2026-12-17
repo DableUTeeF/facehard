@@ -5,12 +5,13 @@ let chartInstance = null;
 
 
 async function calculate() {
-
+    const show_ob = !document.getElementById("res-tab-range-pen-vs").classList.contains("border-blue-500");
     const ta = Number(document.getElementById("ta").value);
     const wt = Number(document.getElementById("wt").value);
     const d = Number(document.getElementById("d").value);
     const vi = Number(document.getElementById("vi").value);
     const ff = Number(document.getElementById("ff").value);
+    const ob_k = Number(document.getElementById("ob_k").value);
     const air_density = Number(document.getElementById("air_density").value);
     const drag_type = document.getElementById("drag_type").value;
     const armrselect = document.getElementById("armor");
@@ -21,6 +22,7 @@ async function calculate() {
         wt: wt,
         vi: vi,
         ff: ff,
+        ob_k: ob_k,
         air_density: air_density ?? 1.2225,
         drag_type: drag_type,
     };
@@ -31,16 +33,63 @@ async function calculate() {
         chartInstance.destroy();
     }
 
-    const datasets = [
+    let datasets = [
         {
-            label: "Line 1",
+            label: "Penetration",
             data: range_pen.map(rp => ({
                 x: rp.range,
                 y: rp.penetration
             })),
-            borderColor: "red"
-        }
+            borderColor: "#38bdf8",
+            yAxisID: 'pen',
+        },
+
     ];
+    /*
+Primary data line	#38bdf8	sky-400
+Secondary data line	#a78bfa	violet-400
+Third data line	#4ade80	green-400
+Fourth data line	#fb923c	orange-400
+Highlight / warning	#facc15	yellow-400
+     */
+    if (show_ob){
+        datasets = datasets.concat({
+            label: "Striking Angle",
+            data: range_pen.map(rp => ({
+                x: rp.range,
+                y: rp.ob,
+            })),
+            borderColor: "#4ade80",
+            yAxisID: 'vs',
+        },)
+
+    } else {
+        datasets = datasets.concat({
+            label: "Striking Velocity",
+            data: range_pen.map(rp => ({
+                x: rp.range,
+                y: rp.vs,
+            })),
+            borderColor: "#a78bfa",
+            yAxisID: 'vs',
+        },)
+    }
+
+    const horizontalLine = {
+        id: 'horizontalLine',
+        afterDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+            const y = scales.pen.getPixelForValue(ta);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, y);
+            ctx.lineTo(chartArea.right, y);
+            ctx.strokeStyle = '#7f90a9';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+        }
+    };
 
     chartInstance = new Chart(document.getElementById("chart"), {
         type: "line",
@@ -55,12 +104,23 @@ async function calculate() {
                     title: { display: true, text: "Range (yards)" },
                     grid: { color: "#334155" }
                 },
-                y: {
+                pen: {
                     title: { display: true, text: "Penetration (inches)" },
                     grid: { color: "#334155" }
-                }
+                },
+                vs: {
+                    type: 'linear',
+                    ticks: { precision: 0, stepSize: show_ob ? 5 : 100 },
+                    title: { display: true, text: show_ob ? "Impact Angle" : "Striking Velocity (ft/s)" },
+                    position: 'right',
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                },
             }
-        }
+        },
+        plugins: [horizontalLine]
+
     });
 }
 async function g(){
