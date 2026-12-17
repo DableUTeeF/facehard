@@ -63,6 +63,9 @@ pub fn run_preset(armr: JsValue, proj: JsValue, )-> Result<JsValue, JsError>{
         types::Projectile::new(projectile::props::get_proj_props(proj_des.as_str()), 15., 1910., None),
         1.2,
         2342.,
+        false,
+        false,
+        0., 0.
     );
     println!("FaceHard80: BRWWIICA and BPR_9 \n {} ft/s", x);
     serde_wasm_bindgen::to_value(&facehard80::FaceHard80::to_dto(facehard)).map_err(|e| JsError::new(&format!("serialize: {e}")))
@@ -97,6 +100,11 @@ pub fn calc_pen_ranges(
     };
     let param_json = params_cvt?;
     let ta = param_json["ta"].as_f64().unwrap();
+    let wwt = param_json["wwt"].as_f64().unwrap();
+    let wchwt = param_json["wchwt"].as_f64().unwrap();
+    let caprmvflg = param_json["caprmv"].as_i64().unwrap();
+    let caprmv = caprmvflg == 1;
+    let caphdrmv = caprmvflg == 2;
     let v0 = param_json["vi"].as_f64().unwrap() / METER_TO_FOOT;
     let d = param_json["d"].as_f64().unwrap();
     let d_mm = d / MM_TO_INCH;
@@ -110,18 +118,21 @@ pub fn calc_pen_ranges(
         wt,
         None,
     );
-    let armor_props: types::ArmorProps = armor::props::get_armor_prop(armr_props?.as_str());
+    let armor_name = armr_props?;
+
+    let armor_props: types::ArmorProps = armor::props::get_armor_prop(armor_name.as_str());
+    console::log_1(&format!("{} {}", armor_props.description, armor_name.as_str()).into());
     let binary_search = |projectile: types::Projectile, ob: f64, vs: f64| -> f64 {
         let (mut low, mut high) = (0.1, 60.);
-        /*
-'PENTP=0 NO HOLING OF PLATE: Only impact shock & plate distortion damage behind plate
-'PENTP=1 NO HOLING OF PLATE: Impact shock & plate distortion & thrown splinters cause
-'PENTP=2 PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT INTACT PROJECTILE REJECTED
-'PENTP=3 PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT DAMAGED PROJECTILE REJECTED
-'PENTP=4 PARTIAL PENETRATION: Broken-up lower body (= 50% body weight) penetrates, but projectile nose ricochets (Major damage behind plate if filler explodes/burns)
-'PENTP=5 PARTIAL PENETRATION: Broken-up nose & upper body (= 50% body weight) penetrate, but projectile lower body rejected (Filler rarely has any effect behind plate)
-'PENTP=6 COMPLETE PENETRATION ACHIEVED: If Exit Angle > 0, Delta Plug pieces ejected
-         */
+/*
+    'PENTP=0 NO HOLING OF PLATE: Only impact shock & plate distortion damage behind plate
+    'PENTP=1 NO HOLING OF PLATE: Impact shock & plate distortion & thrown splinters cause
+    'PENTP=2 PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT INTACT PROJECTILE REJECTED
+    'PENTP=3 PLATE HOLED AND NORMAL PLUG PUNCHED OUT, BUT DAMAGED PROJECTILE REJECTED
+    'PENTP=4 PARTIAL PENETRATION: Broken-up lower body (= 50% body weight) penetrates, but projectile nose ricochets (Major damage behind plate if filler explodes/burns)
+    'PENTP=5 PARTIAL PENETRATION: Broken-up nose & upper body (= 50% body weight) penetrate, but projectile lower body rejected (Filler rarely has any effect behind plate)
+    'PENTP=6 COMPLETE PENETRATION ACHIEVED: If Exit Angle > 0, Delta Plug pieces ejected
+ */
         let mut pntp: i32 = 0;
         for i in 0..=14 {
             let mid = (low + high) / 2.;
@@ -132,7 +143,7 @@ pub fn calc_pen_ranges(
                 1.,
             );
             let vlmt = (&mut facehard).run_preset(
-                target_armor, projectile, ob+ob_k, vs,
+                target_armor, projectile, ob+ob_k, vs, caprmv, caphdrmv, wchwt, wwt
             );
             if vlmt < vs && facehard.pentp == 6{
                 low = mid;
@@ -147,9 +158,7 @@ pub fn calc_pen_ranges(
     };
     let mut output: Vec<dto::RangePenetration> = vec![];
     let drag_table = types::DragTable::parse_const(ballistics::drag_table::get_drag_by_name(param_json["drag_type"].as_str().unwrap()));
-    console::log_1(&format!("Value: {}",
-                            drag_table.name,
-    ).into());
+    // console::log_1(&format!("Value: {}", drag_table.name, ).into());
 
     for i in 0..=40{
         let eb = ballistics::ExteriorBallistics { df_base: param_json["air_density"].as_f64().unwrap() };

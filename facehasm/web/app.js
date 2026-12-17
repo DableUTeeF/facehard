@@ -1,7 +1,16 @@
 import init, { get_drag_tables, get_projectiles, get_armor, run_preset, calc_pen_ranges } from "./pkg/facehasm.js";
 let wasmReady = init();
-document.getElementById("calculate-rangepen").addEventListener("click", calculate);
 let chartInstance = null;
+let projDmgShow = false;
+document.getElementById("calculate-rangepen").addEventListener("click", calculate);
+document.getElementById("projdmj").addEventListener("click", toggleProjDmgShow);
+
+function toggleProjDmgShow(){
+    document.getElementById("dmg_1").classList.toggle("hidden", projDmgShow);
+    document.getElementById("dmg_2").classList.toggle("hidden", projDmgShow);
+    document.getElementById("dmg_3").classList.toggle("hidden", projDmgShow);
+    projDmgShow = !projDmgShow;
+}
 
 function interpolate(points, y) {
     let lo = 0, hi = points.length - 1;
@@ -30,6 +39,12 @@ async function calculate() {
     const drag_type = document.getElementById("drag_type").value;
     const armrselect = document.getElementById("armor");
     const projselect = document.getElementById("projectile");
+    const caphdflg = document.getElementsByName("caphdflg");
+    const chwt = Number(document.getElementById("chwt").value);
+    const wwt = Number(document.getElementById("wwt").value);
+    let caphdflgval = caphdflg.values().toArray().map(a => ({checked: a.checked, value: Number(a.value)})).reduce((a, b, c) => {
+        return b.checked ? b.value : a
+    }, -1);
     let params = {
         ta: ta,
         d: d,
@@ -39,10 +54,13 @@ async function calculate() {
         ob_k: ob_k,
         air_density: air_density ?? 1.2225,
         drag_type: drag_type,
+        caprmv: caphdflg ? caphdflgval: 0,
+        wchwt: chwt + wwt,
+        wwt: wwt,
     };
     console.log(armrselect.value, projselect.value, params)
     let range_pen_vals = await calc_pen_ranges(armrselect.value, projselect.value, params)
-    console.log(range_pen_vals)
+    // console.log(range_pen_vals)
     if (chartInstance) {
         chartInstance.destroy();
     }
@@ -154,18 +172,19 @@ Highlight / warning	#facc15	yellow-400
 async function g(){
     await wasmReady
     let proj = await get_projectiles();
-    let armr = await get_armor();
+    let ar = await get_armor();
     let drag_type = await get_drag_tables();
-    console.log(proj)
+    let armr = ar.keys().map(f => ({key: f, val: ar.get(f)})).toArray()
+    // console.log(armr)
 
     const armrselect = document.getElementById("armor");
     armr.forEach(fruit => {
         const option = document.createElement("option");
-        option.value = fruit.toLowerCase();
-        option.textContent = fruit;
+        option.value = fruit.key;
+        option.textContent = fruit.val;
         armrselect.appendChild(option);
     });
-    armrselect.value = armr.get("BRWWIKC").toLowerCase();
+    armrselect.value = "BRWWIKC";
 
     const projselect = document.getElementById("projectile");
     proj.forEach(prj => {

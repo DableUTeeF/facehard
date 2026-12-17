@@ -16,6 +16,10 @@ fn main() {
         Projectile::new(BPR_9, 15., 1910., None),
         15.51057503506434,
         2395.3583174052505,
+        false,
+        false,
+        0.,
+        0.,
     );
     println!("FaceHard80: BRWWIICA and BPR_9 \n {} {}", x, facehard.vebl);
 

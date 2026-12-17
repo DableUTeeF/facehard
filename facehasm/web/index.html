@@ -64,38 +64,38 @@
                   Projectile Damage
               </label>
             </div>
-            <div class="space-y-2 col-span-2">
+            <div class="space-y-2 col-span-2 hidden" id="dmg_1">
               <label class="block text-sm font-medium">AP Cap Status</label>
               <div class="flex w-full h-[46px] bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
                 <label class="flex-1 flex items-center justify-center gap-2 text-sm text-slate-100 cursor-pointer hover:bg-slate-700 border-l border-slate-700">
-                  <input type="radio" name="initial_angle" value="0" checked
+                  <input type="radio" name="caphdflg" value="0" checked
                          class="text-blue-500 bg-slate-800 border-slate-600 focus:ring-blue-500" />
                   OK
                 </label>
                 <label class="flex-1 flex items-center justify-center gap-2 text-sm text-slate-100 cursor-pointer hover:bg-slate-700">
-                  <input type="radio" name="initial_angle" value="1"
+                  <input type="radio" name="caphdflg" value="1"
                          class="text-blue-500 bg-slate-800 border-slate-600 focus:ring-blue-500" />
                   CAPGONE
                 </label>
                 <label class="flex-1 flex items-center justify-center gap-2 text-sm text-slate-100 cursor-pointer hover:bg-slate-700 border-l border-slate-700">
-                  <input type="radio" name="initial_angle" value="2"
+                  <input type="radio" name="caphdflg" value="2"
                          class="text-blue-500 bg-slate-800 border-slate-600 focus:ring-blue-500" />
                   CAPHDRMV
                 </label>
               </div>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2 hidden" id="dmg_2">
               <label for="wwt" class="block text-sm font-medium">Windscreen Weight</label>
               <div class="relative">
-                <input type="number" id="wwt" placeholder="e.g. 1764" step="any"  value="1764"
+                <input type="number" id="wwt" placeholder="e.g. 24" step="any"  value="24"
                        class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">lb</span>
               </div>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2 hidden" id="dmg_3">
               <label for="chwt" class="block text-sm font-medium">Cap Weight</label>
               <div class="relative">
-                <input type="number" id="chwt" placeholder="e.g. 1764" step="any"  value="1764"
+                <input type="number" id="chwt" placeholder="e.g. 188" step="any"  value="188"
                        class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">lb</span>
               </div>

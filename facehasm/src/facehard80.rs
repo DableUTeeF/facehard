@@ -1601,12 +1601,27 @@ impl FaceHard80 {
         self.vlmt
     }
 
-    pub fn run_preset(&mut self, armr: Armor, proj: Projectile, ob: f64, vs: f64) -> f64{
+    pub fn run_preset(
+        &mut self,
+        armr: Armor,
+        proj: Projectile,
+        ob: f64,
+        vs: f64,
+        caprmv: bool,
+        caphdrmv: bool,
+        wchwt: f64,
+        wwt: f64,
+    ) -> f64{
         *self = FaceHard80::default();
         (&mut *self).set_armor(armr);
         (&mut *self).set_projectile(proj);
         self.ob = ob;
+        self.caprmv = caprmv;
+        self.proj.caphdrmv = caphdrmv;
         self.obrad = self.ob * DEG_TO_RAD;
+        self.proj.wchwt = wchwt;
+        self.proj.wwt = wwt;
+        self.proj.wb = self.proj.wt - wchwt;
         self.vs = vs;
         (&mut *self).calculate()
 
