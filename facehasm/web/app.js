@@ -3,6 +3,20 @@ let wasmReady = init();
 document.getElementById("calculate-rangepen").addEventListener("click", calculate);
 let chartInstance = null;
 
+function interpolate(points, y) {
+    let lo = 0, hi = points.length - 1;
+
+    while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (points[mid][1] < y) lo = mid;
+        else hi = mid;
+    }
+
+    const [x1, y1] = points[lo];
+    const [x2, y2] = points[hi];
+
+    return x1 + (y - y1) * (x2 - x1) / (y2 - y1);
+}
 
 async function calculate() {
     const show_ob = !document.getElementById("res-tab-range-pen-vs").classList.contains("border-blue-500");
@@ -27,16 +41,21 @@ async function calculate() {
         drag_type: drag_type,
     };
     console.log(armrselect.value, projselect.value, params)
-    let range_pen = await calc_pen_ranges(armrselect.value, projselect.value, params)
-    console.log(range_pen)
+    let range_pen_vals = await calc_pen_ranges(armrselect.value, projselect.value, params)
+    console.log(range_pen_vals)
     if (chartInstance) {
         chartInstance.destroy();
     }
+    const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
+    const indices = points
+        .map((p, i) => i)
+        .sort((a, b) => Math.abs(points[a][1] - ta) - Math.abs(points[b][1] - ta));
+    const pen_range = interpolate([points[indices[0]], points[indices[1]]], ta)
 
     let datasets = [
         {
             label: "Penetration",
-            data: range_pen.map(rp => ({
+            data: range_pen_vals.map(rp => ({
                 x: rp.range,
                 y: rp.penetration
             })),
@@ -55,7 +74,7 @@ Highlight / warning	#facc15	yellow-400
     if (show_ob){
         datasets = datasets.concat({
             label: "Striking Angle",
-            data: range_pen.map(rp => ({
+            data: range_pen_vals.map(rp => ({
                 x: rp.range,
                 y: rp.ob,
             })),
@@ -66,7 +85,7 @@ Highlight / warning	#facc15	yellow-400
     } else {
         datasets = datasets.concat({
             label: "Striking Velocity",
-            data: range_pen.map(rp => ({
+            data: range_pen_vals.map(rp => ({
                 x: rp.range,
                 y: rp.vs,
             })),
@@ -84,6 +103,15 @@ Highlight / warning	#facc15	yellow-400
             ctx.beginPath();
             ctx.moveTo(chartArea.left, y);
             ctx.lineTo(chartArea.right, y);
+            ctx.strokeStyle = '#7f90a9';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+            const x = scales.x.getPixelForValue(pen_range);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(x, chartArea.top);
+            ctx.lineTo(x, chartArea.bottom);
             ctx.strokeStyle = '#7f90a9';
             ctx.lineWidth = 1;
             ctx.stroke();
@@ -128,7 +156,7 @@ async function g(){
     let proj = await get_projectiles();
     let armr = await get_armor();
     let drag_type = await get_drag_tables();
-    console.log(drag_type)
+    console.log(proj)
 
     const armrselect = document.getElementById("armor");
     armr.forEach(fruit => {
@@ -137,7 +165,7 @@ async function g(){
         option.textContent = fruit;
         armrselect.appendChild(option);
     });
-    armrselect.value = armr.get("KCAA1911").toLowerCase();
+    armrselect.value = armr.get("BRWWIKC").toLowerCase();
 
     const projselect = document.getElementById("projectile");
     proj.forEach(prj => {
@@ -146,7 +174,7 @@ async function g(){
         option.textContent = prj.nation + " - " + prj.description;
         projselect.appendChild(option);
     });
-    projselect.value = proj[16].description;
+    projselect.value = "38CM PSGR";
 
     const projtypeselect = document.getElementById("drag_type");
     drag_type.forEach(prj => {
