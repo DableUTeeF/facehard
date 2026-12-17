@@ -146,7 +146,7 @@ Highlight / warning	#facc15	yellow-400
             scales: {
                 x: {
                     type: "linear",
-                    ticks: { precision: 0, stepSize: 2000 },
+                    ticks: { precision: 0, stepSize: 500 },
                     title: { display: true, text: "Range (yards)" },
                     grid: { color: "#334155" }
                 },
