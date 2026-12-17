@@ -86,6 +86,12 @@ pub struct Projectile {
     pub lcmod: f64,
     pub shatmult: f64,
     pub ndap: f64,
+    pub muzzle_velocity: f64,
+    pub form_factor: f64,
+    pub description: String,
+    pub ship: String,
+    pub nation: String,
+    pub drag_profile: String,
 }
 
 #[wasm_bindgen(getter_with_clone)]

@@ -31,9 +31,23 @@
             <h2 class="text-lg font-semibold">Projectile</h2>
             <p class="text-slate-400 text-sm">Projectile specifications</p>
           </div>
-
+          <!-- Tabs -->
+          <div class="flex border-b border-slate-800">
+            <button
+                id="proj-ship"
+                class="px-6 py-4 text-sm font-medium border-b-2 border-blue-500 text-blue-400"
+            >
+              By Ship
+            </button>
+            <button
+                id="proj-preset"
+                class="px-6 py-4 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200"
+            >
+              From Projectile Preset
+            </button>
+          </div>
           <div class="space-y-2">
-            <label for="projectile" class="block text-sm font-medium">Projectile type</label>
+            <label for="projectile" class="block text-sm font-medium" id="projectile-label">Ship Name</label>
             <select id="projectile"
                     class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3">
               <option value="" selected disabled>Choose projectile type</option>
@@ -41,7 +55,7 @@
           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div class="space-y-2">
+            <div class="space-y-2 hidden" id="d-ctnr">
               <label for="d" class="block text-sm font-medium">Diameter</label>
               <div class="relative">
                 <input type="number" id="d" placeholder="e.g. 15" step="any"  value="15"
@@ -49,7 +63,7 @@
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">in</span>
               </div>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2 hidden" id="wt-ctnr">
               <label for="wt" class="block text-sm font-medium">Weight Total (Body + Cap)</label>
               <div class="relative">
                 <input type="number" id="wt" placeholder="e.g. 1764" step="any"  value="1764"
@@ -61,7 +75,7 @@
               <label class="block text-sm font-medium">Options</label>
               <label class="flex items-center gap-3 w-full h-[46px] px-3 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-100 cursor-pointer hover:bg-slate-700">
                 <input type="checkbox" id="projdmj" class="w-4 h-4 rounded text-blue-500 bg-slate-800 border-slate-600 focus:ring-blue-500" />
-                  Projectile Damage
+                  Damaged Projectile
               </label>
             </div>
             <div class="space-y-2 col-span-2 hidden" id="dmg_1">
@@ -235,7 +249,7 @@
             <div class="space-y-2">
               <label for="ff" class="block text-sm font-medium">Form Factor Multiplier</label>
               <div class="relative">
-                <input type="number" id="ff" placeholder="e.g. 1" step="any" value="1"
+                <input type="number" id="ff" placeholder="e.g. 0.8781" step="any" value="0.8781"
                        class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3 pr-16" />
               </div>
             </div>

@@ -29,8 +29,14 @@ pub fn get_drag_tables()-> Result<JsValue, JsError>{
 }
 
 #[wasm_bindgen]
-pub fn get_projectiles()-> Result<JsValue, JsError>{
+pub fn get_projectile_props()-> Result<JsValue, JsError>{
     let result = projectile::props::ALL_PROJS.map(types::ProjectileProps::to_dto).to_vec();
+    serde_wasm_bindgen::to_value(&result).map_err(|e| JsError::new(&format!("serialize: {e}")))
+}
+
+#[wasm_bindgen]
+pub fn get_projectiles()-> Result<JsValue, JsError>{
+    let result = projectile::ALL_PROJ.map(types::Projectile::to_dto).to_vec();
     serde_wasm_bindgen::to_value(&result).map_err(|e| JsError::new(&format!("serialize: {e}")))
 }
 // let data: Value = json!({

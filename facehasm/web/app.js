@@ -1,9 +1,69 @@
-import init, { get_drag_tables, get_projectiles, get_armor, run_preset, calc_pen_ranges } from "./pkg/facehasm.js";
+import init, { get_drag_tables, get_projectiles, get_projectile_props, get_armor, run_preset, calc_pen_ranges } from "./pkg/facehasm.js";
 let wasmReady = init();
 let chartInstance = null;
 let projDmgShow = false;
+
 document.getElementById("calculate-rangepen").addEventListener("click", calculate);
+let projnode = document.getElementById("projectile");
+projnode.addEventListener("change", testChange)
 document.getElementById("projdmj").addEventListener("click", toggleProjDmgShow);
+let projTab = "ship";
+document.getElementById("proj-ship").addEventListener("click", () => switchProjTab('ship'));
+document.getElementById("proj-preset").addEventListener("click", () => switchProjTab('preset'));
+
+async function testChange(){
+    if (projTab === 'ship'){
+        let proj = await get_projectiles().filter(pp => pp.ship === projnode.value)[0];
+        document.getElementById("d").value = proj.d;
+        document.getElementById("wt").value = proj.wt;
+        document.getElementById("ff").value = proj.form_factor;
+        document.getElementById("drag_type").value = proj.drag_profile;
+        console.log(proj)
+    }
+}
+
+async function switchProjTab(tab) {
+    projTab = tab;
+    let proj;
+    let val = "38CM PSGR";
+    if (tab === 'ship'){
+        proj = await get_projectiles();
+        val = "Bismarck";
+        document.getElementById("wt-ctnr").classList.toggle("hidden", true);
+        document.getElementById("d-ctnr").classList.toggle("hidden", true);
+        document.getElementById("projectile-label").innerText = "Ship Name";
+    } else {
+        proj = await get_projectile_props();
+        document.getElementById("wt-ctnr").classList.toggle("hidden", false);
+        document.getElementById("d-ctnr").classList.toggle("hidden", false);
+        document.getElementById("projectile-label").innerText = "Projectile Type";
+    }
+    const projselect = document.getElementById("projectile");
+    projselect.replaceChildren();
+    proj.forEach((prj, i) => {
+        const option = document.createElement("option");
+        option.value = tab === 'ship' ? prj.ship : prj.description;
+        option.textContent = tab === 'ship' ? prj.ship : prj.nation + " - " + prj.description;
+        projselect.appendChild(option);
+    });
+    projselect.value = val;
+    const tabs = {
+        preset: {
+            button: document.getElementById("proj-preset"),
+        },
+        ship: {
+            button: document.getElementById("proj-ship"),
+        }
+    };
+    for (const [name, elements] of Object.entries(tabs)) {
+        const active = name === tab;
+        elements.button.classList.toggle("border-blue-500", active);
+        elements.button.classList.toggle("text-blue-400", active);
+        elements.button.classList.toggle("border-transparent", !active);
+        elements.button.classList.toggle("text-slate-400", !active);
+    }
+}
+
 
 function toggleProjDmgShow(){
     document.getElementById("dmg_1").classList.toggle("hidden", projDmgShow);
@@ -58,8 +118,15 @@ async function calculate() {
         wchwt: chwt + wwt,
         wwt: wwt,
     };
-    console.log(armrselect.value, projselect.value, params)
-    let range_pen_vals = await calc_pen_ranges(armrselect.value, projselect.value, params)
+    let chosen_projectile = projselect.value;
+    if (projTab === 'ship'){
+        let proj = await get_projectiles().filter(pp => pp.ship === projnode.value)[0];
+        chosen_projectile = proj.props.description
+        params.d = proj.d;
+        params.wt = proj.wt;
+    }
+
+    let range_pen_vals = await calc_pen_ranges(armrselect.value, chosen_projectile, params)
     // console.log(range_pen_vals)
     if (chartInstance) {
         chartInstance.destroy();
@@ -143,6 +210,7 @@ Highlight / warning	#facc15	yellow-400
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             scales: {
                 x: {
                     type: "linear",
@@ -175,7 +243,7 @@ async function g(){
     let ar = await get_armor();
     let drag_type = await get_drag_tables();
     let armr = ar.keys().map(f => ({key: f, val: ar.get(f)})).toArray()
-    // console.log(armr)
+    console.log(proj)
 
     const armrselect = document.getElementById("armor");
     armr.forEach(fruit => {
@@ -187,13 +255,13 @@ async function g(){
     armrselect.value = "BRWWIKC";
 
     const projselect = document.getElementById("projectile");
-    proj.forEach(prj => {
+    proj.forEach((prj, i) => {
         const option = document.createElement("option");
-        option.value = prj.description;
-        option.textContent = prj.nation + " - " + prj.description;
+        option.value = prj.ship;
+        option.textContent = prj.ship;
         projselect.appendChild(option);
     });
-    projselect.value = "38CM PSGR";
+    projselect.value = proj[14].ship;
 
     const projtypeselect = document.getElementById("drag_type");
     drag_type.forEach(prj => {
@@ -202,7 +270,7 @@ async function g(){
         option.textContent = prj.name;
         projtypeselect.appendChild(option);
     });
-    projtypeselect.value = drag_type[0].name;
+    projtypeselect.value = 'KD8';
     let facehasm = await run_preset(armrselect.value, projselect.value);
     console.log(armrselect.value, projselect.value, facehasm);
 

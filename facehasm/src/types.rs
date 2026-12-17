@@ -465,6 +465,12 @@ pub struct Projectile {
     pub lcmod: f64,
     pub shatmult: f64,
     pub ndap: f64,
+    pub muzzle_velocity: f64,
+    pub form_factor: f64,
+    pub drag_profile: &'static str,
+    pub description: &'static str,
+    pub ship: &'static str,
+    pub nation: &'static str,
 }
 impl Projectile{
     pub fn new(
@@ -487,6 +493,7 @@ impl Projectile{
             props,
             d,
             den: (wt / (d * d * d)).powf(0.2),
+            drag_profile: "GAVRE",
             ..Self::default()
         }
     }
@@ -509,6 +516,12 @@ impl Projectile{
             lcmod:dt.lcmod,
             shatmult:dt.shatmult,
             ndap:dt.ndap,
+            muzzle_velocity:dt.muzzle_velocity,
+            form_factor:dt.form_factor,
+            description: "",
+            drag_profile: "",
+            ship: "",
+            nation: "",
         }
     }
     pub fn to_dto(self) -> dto::Projectile {
@@ -530,6 +543,12 @@ impl Projectile{
             lcmod:self.lcmod,
             shatmult:self.shatmult,
             ndap:self.ndap,
+            muzzle_velocity:self.muzzle_velocity,
+            form_factor:self.form_factor,
+            drag_profile:self.drag_profile.to_string(),
+            description:self.description.to_string(),
+            ship:self.ship.to_string(),
+            nation:self.nation.to_string(),
         }
     }
 }
