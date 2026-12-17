@@ -125,7 +125,6 @@ pub fn calc_pen_ranges(
         None,
     );
     let armor_name = armr_props?;
-
     let armor_props: types::ArmorProps = armor::props::get_armor_prop(armor_name.as_str());
     console::log_1(&format!("{} {}", armor_props.description, armor_name.as_str()).into());
     let binary_search = |projectile: types::Projectile, ob: f64, vs: f64| -> f64 {
@@ -157,15 +156,12 @@ pub fn calc_pen_ranges(
                 high = mid;
             }
             pntp = facehard.pentp;
-
         }
         // console::log_1(&format!("{pntp}").into());
         (low + high) / 2.
     };
     let mut output: Vec<dto::RangePenetration> = vec![];
     let drag_table = types::DragTable::parse_const(ballistics::drag_table::get_drag_by_name(param_json["drag_type"].as_str().unwrap()));
-    // console::log_1(&format!("Value: {}", drag_table.name, ).into());
-
     for i in 0..=40{
         let eb = ballistics::ExteriorBallistics { df_base: param_json["air_density"].as_f64().unwrap() };
         let results = eb.run_integration(
@@ -179,30 +175,102 @@ pub fn calc_pen_ranges(
             env.clone(),
         );
         let last = results.last().unwrap();
-        // console::log_1(&format!("Value: {} {} {}",
-        //                         -last.ld * RAD_TO_DEG,
-        //                         last.vo * METER_TO_FOOT,
-        //                         last.rg,
-        // ).into());
         let thk = binary_search(
             projectile,
             -last.ld * RAD_TO_DEG,
             last.vo * METER_TO_FOOT,
         );
-        // console::log_1(&format!("Value: {} {} {} {} {} {} {} {} {}",
-        //                         i as f64,
-        //                         v0,
-        //                         d_mm,
-        //                         wt_kg,
-        //                         ff,
-        //                         -last.ld * RAD_TO_DEG,
-        //                         last.vo * METER_TO_FOOT,
-        //                         last.rg,
-        //                         thk,
-        // ).into());
         output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: thk, vs:  last.vo * METER_TO_FOOT, ob: (-last.ld * RAD_TO_DEG) + ob_k})
     }
+    serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
+}
 
+
+#[wasm_bindgen]
+pub fn calc_ob_pen(
+    armr: JsValue,
+    proj: JsValue,
+    params: JsValue,
+)-> Result<JsValue, JsError> {
+    console_error_panic_hook::set_once();
+    let armr_props: Result<String, JsError> = serde_wasm_bindgen::from_value(armr).map_err(|e| JsError::new(&format!("serialize: {e}")));
+    let proj_props: Result<String, JsError> = serde_wasm_bindgen::from_value(proj).map_err(|e| JsError::new(&format!("serialize: {e}")));
+    let params_cvt: Result<Value, JsError> = serde_wasm_bindgen::from_value(params).map_err(|e| JsError::new(&format!("serialize: {e}")));
+
+    let env = ballistics::BallisticEnvironment {
+        air_density_factor: 1.,
+        density_function_type: 2,
+        ..ballistics::BallisticEnvironment::default()
+    };
+    let param_json = params_cvt?;
+    let ta = param_json["ta"].as_f64().unwrap();
+    let wwt = param_json["wwt"].as_f64().unwrap();
+    let wchwt = param_json["wchwt"].as_f64().unwrap();
+    let caprmvflg = param_json["caprmv"].as_i64().unwrap();
+    let caprmv = caprmvflg == 1;
+    let caphdrmv = caprmvflg == 2;
+    let v0 = param_json["vi"].as_f64().unwrap() / METER_TO_FOOT;
+    let d = param_json["d"].as_f64().unwrap();
+    let d_mm = d / MM_TO_INCH;
+    let ob_k = param_json["ob_k"].as_f64().unwrap();
+    let wt = param_json["wt"].as_f64().unwrap();
+    let wt_kg = wt / KG_TO_LB;
+    let ff = param_json["ff"].as_f64().unwrap();  // i=1.02 relative to Projectile Type 2
+    let projectile = types::Projectile::new(
+        projectile::props::get_proj_props(proj_props?.as_str()),
+        d,
+        wt,
+        None,
+    );
+    let armor_name = armr_props?;
+    let armor_props: types::ArmorProps = armor::props::get_armor_prop(armor_name.as_str());
+    let drag_table = types::DragTable::parse_const(ballistics::drag_table::get_drag_by_name(param_json["drag_type"].as_str().unwrap()));
+    let mut output: Vec<dto::RangePenetration> = vec![];
+
+    let binary_search = |projectile: types::Projectile, ob1: f64, vs: f64| -> f64 {
+        let (mut low, mut high) = (0.1, 60.);
+        let mut pntp: i32 = 0;
+        for i in 0..=14 {
+            let mid = (low + high) / 2.;
+            let mut facehard = facehard80::FaceHard80::default();
+            let target_armor = types::Armor::new(
+                armor_props,
+                ta,
+                1.,
+            );
+            let vlmt = (&mut facehard).run_preset(
+                target_armor, projectile, mid+ob1, vs, caprmv, caphdrmv, wchwt, wwt
+            );
+            if vlmt < vs && facehard.pentp == 6{
+                low = mid;
+            } else {
+                high = mid;
+            }
+            pntp = facehard.pentp;
+        }
+        // console::log_1(&format!("{pntp}").into());
+        (low + high) / 2.
+    };
+    for i in 0..=40 {
+        let eb = ballistics::ExteriorBallistics { df_base: param_json["air_density"].as_f64().unwrap() };
+        let results = eb.run_integration(
+            v0,
+            (i as f64) / 2.,
+            d_mm,
+            wt_kg,
+            ff,
+            0.1,
+            drag_table.clone(),
+            env.clone(),
+        );
+        let last = results.last().unwrap();
+        let dgr = binary_search(
+            projectile,
+            -last.ld * RAD_TO_DEG,
+            last.vo * METER_TO_FOOT,
+        );
+        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: ta, vs:  last.vo * METER_TO_FOOT, ob: dgr})
+    }
     serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
 
 }

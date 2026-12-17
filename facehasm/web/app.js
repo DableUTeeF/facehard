@@ -1,4 +1,4 @@
-import init, { get_drag_tables, get_projectiles, get_projectile_props, get_armor, run_preset, calc_pen_ranges } from "./pkg/facehasm.js";
+import init, { get_drag_tables, get_projectiles, get_projectile_props, get_armor, run_preset, calc_pen_ranges, calc_ob_pen } from "./pkg/facehasm.js";
 let wasmReady = init();
 let chartInstance = null;
 let projDmgShow = false;
@@ -88,7 +88,8 @@ function interpolate(points, y) {
 }
 
 async function calculate() {
-    const show_ob = !document.getElementById("res-tab-range-pen-vs").classList.contains("border-blue-500");
+    const show_ob = document.getElementById("res-tab-range-pen-ob").classList.contains("border-blue-500");
+    const show_ob_fixed_r = document.getElementById("res-tab-ob-pen").classList.contains("border-blue-500");
     const ta = Number(document.getElementById("ta").value);
     const wt = Number(document.getElementById("wt").value);
     const d = Number(document.getElementById("d").value);
@@ -125,9 +126,12 @@ async function calculate() {
         params.d = proj.d;
         params.wt = proj.wt;
     }
-
-    let range_pen_vals = await calc_pen_ranges(armrselect.value, chosen_projectile, params)
-    // console.log(range_pen_vals)
+    let range_pen_vals = [];
+    if (show_ob_fixed_r){
+        range_pen_vals = await calc_ob_pen(armrselect.value, chosen_projectile, params)
+    } else {
+        range_pen_vals = await calc_pen_ranges(armrselect.value, chosen_projectile, params)
+    }
     if (chartInstance) {
         chartInstance.destroy();
     }
@@ -147,8 +151,18 @@ async function calculate() {
             borderColor: "#38bdf8",
             yAxisID: 'pen',
         },
-
     ];
+    if (show_ob_fixed_r){
+        datasets = [{
+            label: "Range",
+            data: range_pen_vals.map(rp => ({
+                y: rp.range,
+                x: rp.ob,
+            })),
+            borderColor: "#fb923c",
+            yAxisID: 'pen',
+        }];
+    }
     /*
 Primary data line	#38bdf8	sky-400
 Secondary data line	#a78bfa	violet-400
@@ -167,7 +181,7 @@ Highlight / warning	#facc15	yellow-400
             yAxisID: 'vs',
         },)
 
-    } else {
+    } else if (!show_ob_fixed_r) {
         datasets = datasets.concat({
             label: "Striking Velocity",
             data: range_pen_vals.map(rp => ({
@@ -182,6 +196,9 @@ Highlight / warning	#facc15	yellow-400
     const horizontalLine = {
         id: 'horizontalLine',
         afterDraw(chart) {
+            if (show_ob_fixed_r){
+                return
+            }
             const { ctx, chartArea, scales } = chart;
             const y = scales.pen.getPixelForValue(ta);
             ctx.save();
@@ -214,12 +231,13 @@ Highlight / warning	#facc15	yellow-400
             scales: {
                 x: {
                     type: "linear",
-                    ticks: { precision: 0, stepSize: 500 },
-                    title: { display: true, text: "Range (yards)" },
+                    ticks: { precision: 0, stepSize: show_ob_fixed_r ? 0 : 500 },
+                    title: { display: true, text: show_ob_fixed_r ? "Maximum Impact Angle to Penetrate (degrees)" : "Range (yards)" },
                     grid: { color: "#334155" }
                 },
                 pen: {
-                    title: { display: true, text: "Penetration (inches)" },
+                    ticks: { precision: 0, stepSize: show_ob_fixed_r ? 1000 : 1 },
+                    title: { display: true, text: show_ob_fixed_r ? "Range (yards)" : "Penetration (inches)" },
                     grid: { color: "#334155" }
                 },
                 vs: {
