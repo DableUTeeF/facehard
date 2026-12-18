@@ -31,11 +31,15 @@ async function switchProjTab(tab) {
         val = "Bismarck";
         document.getElementById("wt-ctnr").classList.toggle("hidden", true);
         document.getElementById("d-ctnr").classList.toggle("hidden", true);
+        document.getElementById("drag_type-ctnr").classList.toggle("hidden", true);
+        document.getElementById("ff-ctnr").classList.toggle("hidden", true);
         document.getElementById("projectile-label").innerText = "Ship Name";
     } else {
         proj = await get_projectile_props();
         document.getElementById("wt-ctnr").classList.toggle("hidden", false);
         document.getElementById("d-ctnr").classList.toggle("hidden", false);
+        document.getElementById("drag_type-ctnr").classList.toggle("hidden", false);
+        document.getElementById("ff-ctnr").classList.toggle("hidden", false);
         document.getElementById("projectile-label").innerText = "Projectile Type";
     }
     const projselect = document.getElementById("projectile");

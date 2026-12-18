@@ -1,5 +1,6 @@
+use std::io::Error;
 use facehasm::armor::props::{BRWWIICA, KCAA1911};
-use facehasm::ballistics::{drag_table, BallisticEnvironment, ExteriorBallistics};
+use facehasm::ballistics::{drag_table, BallisticEnvironment, ExteriorBallistics, TrajectoryPoint};
 use facehasm::ballistics::drag_table::{DRAG_GAVRE, DRAG_KD2};
 use facehasm::constants::{KG_TO_LB, METER_TO_FOOT, MM_TO_INCH, M_TO_YD, RAD_TO_DEG};
 use facehasm::facehard80::FaceHard80;
@@ -8,6 +9,8 @@ use facehasm::types::{Armor, DragTable, Projectile};
 use serde_json::{json, Value, Map};
 use wasm_bindgen::{JsError, JsValue};
 use facehasm::projectile::get_projectiles;
+use polars::prelude::*;
+
 
 fn binary_search(projectile: Projectile, rt: &str, ob: f64, vs: f64) -> f64{
     let (mut low, mut high) = (0.1, 60.);
@@ -30,7 +33,7 @@ fn binary_search(projectile: Projectile, rt: &str, ob: f64, vs: f64) -> f64{
     (low + high) / 2.
 }
 
-fn row_validate(row: &Vec<Value>, rt: &str){
+fn row_validate(row: &Vec<Value>, rt: &str) -> (f64, f64, f64, f64, f64, f64){
     let elvation = &row[0].as_f64().unwrap();
     let range = &row[1].as_f64().unwrap() * 1000.;
     let striking_velocity = &row[2].as_f64().unwrap() * METER_TO_FOOT;
@@ -64,35 +67,58 @@ fn row_validate(row: &Vec<Value>, rt: &str){
     );
     let last_jp = results_jp.last().unwrap();
 
-
     // println!("{elvation} {range} {striking_velocity} {striking_angle} {belt_penetration} {thk}", )
-    println!(
-        "{belt_penetration} {range} {striking_velocity}",
-    );
-    println!(
-        "{thk} {} {}",
-        last_jp.rg,
-        last_jp.vo * METER_TO_FOOT,
-    )
+    // println!(
+    //     "{belt_penetration} {range} {striking_velocity}",
+    // );
+    // println!(
+    //     "{thk} {} {}",
+    //     last_jp.rg,
+    //     last_jp.vo * METER_TO_FOOT,
+    // );
+    (last_jp.rg, last_jp.vo, range, striking_velocity, belt_penetration, thk)
 }
 
-fn validate_table(){
+fn validate_table() -> PolarsResult<()>{
     let data = std::fs::read_to_string("/home/palm/PycharmProjects/facehard/naval_gun_range_tables.json").unwrap();
     let data2 = std::fs::read_to_string("/home/palm/PycharmProjects/facehard/naval_gun_list.json").unwrap();
     let rt: Value = serde_json::from_str(&data).unwrap();
     let gl: Value = serde_json::from_str(&data2).unwrap();
 
     for i in 0..21 {
-        println!("{}", &rt[i]["rt"].as_str().unwrap());
+        let rt_n = &rt[i]["rt"].as_str().unwrap();
+        println!("{rt_n}", );
+        let mut df = df![
+            "range_gt" => Vec::<f64>::new(),
+            "range_pd" => Vec::<f64>::new(),
+            "vs_gt" => Vec::<f64>::new(),
+            "vs_pd" => Vec::<f64>::new(),
+            "pen_gt" => Vec::<f64>::new(),
+            "pen_pd" => Vec::<f64>::new(),
+        ]?;
+
         let mm = &rt[i]["range_table"].as_array();
         for j in 0..mm.unwrap().len() - 1 {
-            row_validate(
+            let (rg, vo, range, striking_velocity, belt_penetration, thk) = row_validate(
                 mm.unwrap()[j]["source_values"].as_array().unwrap(),
-                &rt[i]["rt"].as_str().unwrap(),
+                rt_n,
             );
-        }
-    }
+            let row = df![
+                "range_gt" => [range],
+                "range_pd" => [rg],
+                "vs_gt" => [striking_velocity],
+                "vs_pd" => [vo * METER_TO_FOOT],
+                "pen_gt" => [belt_penetration],
+                "pen_pd" => [thk],
+            ]?;
 
+            df.vstack_mut(&row)?;
+
+        }
+        let mut file = std::fs::File::create(format!("/home/palm/PycharmProjects/facehard/output/rust_validation/{rt_n}.csv"))?;
+        CsvWriter::new(&mut file).finish(&mut df)?;
+    }
+    Ok(())
 }
 
 fn main() {
