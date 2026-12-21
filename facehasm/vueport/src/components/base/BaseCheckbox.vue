@@ -1,15 +1,12 @@
 <script>
-const BaseCheckbox = {};
+const BaseCheckbox = {
+  props: {
+    label: String,
+    modelValue: Boolean
+  },
+  emits: ['update:modelValue']
+};
 export default BaseCheckbox;
-</script>
-
-<script setup>
-defineProps({
-  label: String,
-  modelValue: Boolean
-});
-
-defineEmits(['update:modelValue']);
 </script>
 
 <template>

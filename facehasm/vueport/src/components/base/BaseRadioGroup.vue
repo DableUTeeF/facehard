@@ -1,25 +1,23 @@
 <script>
-const BaseRadioGroup = {};
+const BaseRadioGroup = {
+  props: {
+    label: String,
+    modelValue: [String, Number],
+    options: {
+      type: Array,
+      required: true
+    }
+  },
+  emits: ['update:modelValue']
+
+};
 export default BaseRadioGroup;
-</script>
-
-<script setup>
-defineProps({
-  label: String,
-  modelValue: [String, Number],
-  options: {
-    type: Array,
-    required: true
-  }
-})
-
-defineEmits(['update:modelValue'])
 </script>
 
 <template>
   <div class="space-y-2">
     <label v-if="label" class="block text-sm font-medium">{{ label }}</label>
-    <div class="flex w-full h-[46px] bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+    <div class="flex w-full h-11.5 bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
       <label
         v-for="opt in options"
         :key="opt.value"

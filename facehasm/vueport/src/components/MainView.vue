@@ -7,12 +7,15 @@ import init, {
   calc_pen_ranges,
   calc_ob_pen
 } from '../pkg/facehasm.js';
-import { ref, reactive, computed, onMounted, watch, shallowRef } from 'vue';
+import {interpolate} from './utils.js';
+import {Armor, ArmorProps} from '../pkg/facehasm.d.ts'
+import {ref, reactive, onMounted, nextTick} from 'vue';
 
 import BaseInput from './base/BaseInput.vue';
 import BaseSelect from './base/BaseSelect.vue';
 import BaseCheckbox from './base/BaseCheckbox.vue';
 import BaseRadioGroup from './base/BaseRadioGroup.vue';
+import LineChart from './base/LineChart.vue';
 
 const params = reactive({
   ta: 12,
@@ -24,10 +27,10 @@ const params = reactive({
   air_density: 1.2225,
   drag_type: 'KD8',
   caprmv: 0,
-  chwt: 188,
+  wchwt: 188,
   wwt: 24,
   vs: 2690,
-  ob: 0
+  ob: 0,
 });
 
 const wasmReady = ref(false);
@@ -35,12 +38,22 @@ const activeMode = ref('oneone');
 const projTab = ref('ship');
 const calcTab = ref('range');
 const activeResultTab = ref('range-pen-vs');
+const show_ob = ref(false);
+const show_ob_fixed_r = ref(false);
 const projDmgShow = ref(false);
+const pen_range = ref(0);
+
+const lineChart = ref(null);
 
 const projectiles = ref([]);
 const projectileProps = ref([]);
-const armorMap = ref(new Map());
+const armors = ref([]);
 const dragTypes = ref([]);
+const datasets = ref([]);
+
+const selectedProjectilePropKey = ref('38CM PSGR');
+const selectedProjectileKey = ref('Bismarck');
+const selectedArmor = ref('BRWWIKC');
 
 onMounted(async () => {
   await init();
@@ -48,10 +61,11 @@ onMounted(async () => {
 
   projectiles.value = await get_projectiles();
   projectileProps.value = await get_projectile_props();
-  armorMap.value = await get_armor();
-  dragTypes.value = await get_drag_tables();
-  console.log(dragTypes.value, projectileProps.value, armorMap.value)
 
+  const m  = await get_armor();
+  armors.value = [...m.keys()].map(x => ({key: x, label: m.get(x)}));
+  dragTypes.value = await get_drag_tables();
+  // await calculate()
 });
 
 const modes = [
@@ -76,7 +90,87 @@ const resultTabs = [
   { id: 'ob-pen', label: 'Fixed Thickness Angles' }
 ];
 
-let armorOptions = [];
+
+async function calculate(tab){
+  let chosen_projectile = selectedProjectilePropKey.value;
+  if (projTab === 'ship'){
+    let proj = await projectiles.value.filter(pp => pp.ship === selectedProjectileKey.value)[0];
+    chosen_projectile = proj.props.description
+    params.d = proj.d;
+    params.wt = proj.wt;
+  }
+  let range_pen_vals;
+  show_ob.value = tab === "ob-pen";
+  show_ob_fixed_r.value = tab === "range-pen-ob";
+  if (show_ob_fixed_r.value){
+    range_pen_vals = await calc_ob_pen(selectedArmor.value, chosen_projectile, params)
+  } else {
+    range_pen_vals = await calc_pen_ranges(selectedArmor.value, chosen_projectile, params)
+  }
+  const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
+  const indices = points
+      .map((p, i) => i)
+      .sort((a, b) => Math.abs(points[a][1] - params.ta) - Math.abs(points[b][1] - params.ta));
+  pen_range.value = interpolate([points[indices[0]], points[indices[1]]], params.ta)
+  datasets.value = [
+    {
+      label: "Penetration",
+      data: range_pen_vals.map(rp => ({
+        x: rp.range,
+        y: rp.penetration
+      })),
+      borderColor: "#38bdf8",
+      yAxisID: 'pen',
+    },
+  ];
+  if (show_ob_fixed_r.value){
+    datasets.value = [
+      {
+        label: "Initial Angle",
+        data: range_pen_vals.map(rp => ({
+          x: rp.range,
+          y: rp.penetration,
+        })),
+        borderColor: "#fb923c",
+        yAxisID: 'pen',
+      },
+      {
+        label: "Impact Angle (includes angle of fall)",
+        data: range_pen_vals.map(rp => ({
+          x: rp.range,
+          y: rp.ob,
+        })),
+        borderColor: "#a78bfa",
+        yAxisID: 'pen',
+      },
+    ];
+  }
+  if (show_ob.value){
+    datasets.value = datasets.value.concat({
+      label: "Striking Angle",
+      data: range_pen_vals.map(rp => ({
+        x: rp.range,
+        y: rp.ob,
+      })),
+      borderColor: "#4ade80",
+      yAxisID: 'vs',
+    },)
+
+  } else if (!show_ob_fixed_r.value) {
+    datasets.value = datasets.value.concat({
+      label: "Striking Velocity",
+      data: range_pen_vals.map(rp => ({
+        x: rp.range,
+        y: rp.vs,
+      })),
+      borderColor: "#a78bfa",
+      yAxisID: 'vs',
+    },)
+  }
+  await nextTick();
+  // noinspection JSUnresolvedReference
+  await lineChart.value?.redrawChart();
+}
 
 function switchModeTab(tab) {
   activeMode.value = tab;
@@ -90,11 +184,9 @@ function switchCalcTab(tab) {
   calcTab.value = tab;
 }
 
-function switchResultTab(tab) {
+async function switchResultTab(tab) {
   activeResultTab.value = tab;
-  if (wasmReady.value) {
-    calculate();
-  }
+  await calculate(tab);
 }
 </script>
 
@@ -150,19 +242,17 @@ function switchResultTab(tab) {
             <BaseSelect
               id="projectile"
               v-if="projTab === 'ship'"
-              v-model="selectedProjectileId"
-              :label="projTab === 'ship' ? 'Ship Name' : 'Projectile Type'"
-              :options="projectileOptions"
-              :key="'description'"
+              v-model="selectedProjectileKey"
+              :label="'Ship Name'"
+              :options="projectiles.map(p => ({label: p.ship, key: p.ship}))"
             />
 
             <BaseSelect
-              id="projectile"
+              id="projectileprop"
               v-if="projTab !== 'ship'"
-              v-model="selectedProjectileId"
-              :label="projTab === 'ship' ? 'Ship Name' : 'Projectile Type'"
-              :options="projectileOptions"
-              :key="'ship'"
+              v-model="selectedProjectilePropKey"
+              :label="'Projectile Type'"
+              :options="projectileProps.map(p => ({key: p.description, label: p.nation + ' - ' + p.description}))"
             />
 
             <div class="grid grid-cols-4 gap-4">
@@ -184,7 +274,7 @@ function switchResultTab(tab) {
                 v-if="projTab === 'preset'"
                 label="Drag type"
                 v-model="params.drag_type"
-                :options="dragTypes.map(dt => dt.name)"
+                :options="dragTypes.map(dt => ({key: dt.name, label: dt.name}))"
               />
               <BaseInput
                 v-if="projTab === 'preset'"
@@ -264,7 +354,7 @@ function switchResultTab(tab) {
               />
             </div>
             <div class="flex justify-end pt-2">
-              <button @click="calculate"
+              <button @click="() => calculate(activeResultTab)"
                       class="w-full sm:w-auto px-8 py-3 m-4 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
                 Calculate
               </button>
@@ -299,7 +389,7 @@ function switchResultTab(tab) {
                 />
               </div>
               <div class="flex justify-end pt-2">
-                <button @click="calculate"
+                <button @click="() => calculate(activeResultTab)"
                         class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
                   Calculate
                 </button>
@@ -314,7 +404,7 @@ function switchResultTab(tab) {
               <BaseSelect
                 label="Armor type"
                 v-model="selectedArmor"
-                :options="armorOptions.map(a => ({ value: a.key, label: a.val }))"
+                :options="armors"
               />
               <BaseInput
                 label="Thickness"
@@ -350,7 +440,16 @@ function switchResultTab(tab) {
 
         <div class="space-y-4">
           <div class="w-full h-96 min-[2000px]:h-[80vh]">
-            <canvas ref="chartCanvas"></canvas>
+            <LineChart
+              ref="lineChart"
+              :datasets="datasets"
+              :pen_range="pen_range"
+              :show_ob="show_ob"
+              :ta="params.ta"
+              :show_ob_fixed_r="show_ob_fixed_r"
+            >
+
+            </LineChart>
           </div>
         </div>
       </section>

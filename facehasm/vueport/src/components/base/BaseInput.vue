@@ -1,20 +1,17 @@
 <script>
-const BaseInput = {};
-export default BaseInput;
-</script>
-
-<script setup>
-defineProps({
-  label: String,
-  modelValue: [String, Number],
-  type: {
-    type: String,
-    default: 'text'
+const BaseInput = {
+  props: {
+    label: String,
+    modelValue: [String, Number],
+    type: {
+      type: String,
+      default: 'text'
+    },
+    unit: String
   },
-  unit: String
-});
-
-defineEmits(['update:modelValue']);
+  emits: ['update:modelValue']
+};
+export default BaseInput;
 </script>
 
 <template>
@@ -25,7 +22,7 @@ defineEmits(['update:modelValue']);
         :type="type"
         :value="modelValue"
         @input="$emit('update:modelValue', $event.target.value)"
-        class="w-full h-11 px-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+        class="w-full h-11 px-3 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all  [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <span v-if="unit" class="absolute right-3 top-2.5 text-slate-500 text-sm">
         {{ unit }}
