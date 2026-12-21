@@ -1,0 +1,15 @@
+{
+  "name": "facehasm",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "facehasm_bg.wasm",
+    "facehasm.js",
+    "facehasm.d.ts"
+  ],
+  "main": "facehasm.js",
+  "types": "facehasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
