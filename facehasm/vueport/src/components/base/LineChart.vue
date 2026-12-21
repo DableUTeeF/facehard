@@ -39,68 +39,7 @@ const LineChart = {
   },
 
   mounted() {
-    this.chart = new Chart(this.$refs.chartCanvas, {
-      type: "line",
-      data: { datasets: this.datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        scales: {
-          x: {
-            type: "linear",
-            ticks: { precision: 0, stepSize:  500 },
-            title: { display: true, text: "Range (yards)" },
-            grid: { color: "#334155" },
-          },
-          pen: {
-            ticks: { precision: 0},
-            title: { display: true, text: "Penetration (inches)" },
-            grid: { color: "#334155" },
-            axis: 'y',
-          },
-          vs: {
-            type: 'linear',
-            ticks: { precision: 0, stepSize: this.show_ob ? 5 : 100 },
-            title: { display: true, text: this.show_ob ? "Impact Angle" : "Striking Velocity (ft/s)" },
-            position: 'right',
-            grid: {
-              drawOnChartArea: false,
-            },
-          },
-        }
-      },
-      plugins: [
-        {
-          id: 'horizontalLine',
-          afterDraw(chart) {
-            if (this.show_ob_fixed_r){
-              return
-            }
-            const { ctx, chartArea, scales } = chart;
-            const y = scales.pen.getPixelForValue(this.ta);
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(chartArea.left, y);
-            ctx.lineTo(chartArea.right, y);
-            ctx.strokeStyle = '#7f90a9';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.restore();
-            const x = scales.x.getPixelForValue(this.pen_range);
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(x, chartArea.top);
-            ctx.lineTo(x, chartArea.bottom);
-            ctx.strokeStyle = '#7f90a9';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-      ]
 
-    });
   },
 
   beforeUnmount() {

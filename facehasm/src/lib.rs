@@ -58,17 +58,24 @@ pub fn get_armor()-> Result<JsValue, JsError>{
 }
 
 #[wasm_bindgen]
-pub fn run_preset(armr: JsValue, proj: JsValue, )-> Result<JsValue, JsError>{
+pub fn run_preset(armr: JsValue, proj: JsValue, params: JsValue, )-> Result<JsValue, JsError>{
     let mut facehard = facehard80::FaceHard80::default();
     let armr_props: Result<String, JsError> = serde_wasm_bindgen::from_value(armr).map_err(|e| JsError::new(&format!("serialize: {e}")));
     let proj_props: Result<String, JsError> = serde_wasm_bindgen::from_value(proj).map_err(|e| JsError::new(&format!("serialize: {e}")));
     let proj_des = proj_props?;
+    let params_cvt: Result<Value, JsError> = serde_wasm_bindgen::from_value(params).map_err(|e| JsError::new(&format!("serialize: {e}")));
+    let param_json = params_cvt?;
+    let d = param_json["d"].as_f64().unwrap();
+    let vs = param_json["vs"].as_f64().unwrap();
+    let ta = param_json["ta"].as_f64().unwrap();
+    let wt = param_json["wt"].as_f64().unwrap();
+    let ob_k = param_json["ob"].as_f64().unwrap();
     let x = (&mut facehard).run_preset(
         // types::Armor::new(armor::props::BRWWIICA, 26.5, 1.),
-        types::Armor::new(armor::props::get_armor_prop(armr_props?.as_str()), 26.5, 1.),
-        types::Projectile::new(projectile::props::get_proj_props(proj_des.as_str()), 15., 1910., None),
-        1.2,
-        2342.,
+        types::Armor::new(armor::props::get_armor_prop(armr_props?.as_str()), ta, 1.),
+        types::Projectile::new(projectile::props::get_proj_props(proj_des.as_str()), d, wt, None),
+        ob_k,
+        vs,
         false,
         false,
         0., 0.
@@ -105,6 +112,7 @@ pub fn calc_pen_ranges(
         ..ballistics::BallisticEnvironment::default()
     };
     let param_json = params_cvt?;
+    let pentp = param_json["pentp"].as_i64().unwrap() as i32;
     let ta = param_json["ta"].as_f64().unwrap();
     let wwt = param_json["wwt"].as_f64().unwrap();
     let wchwt = param_json["wchwt"].as_f64().unwrap();
@@ -126,7 +134,7 @@ pub fn calc_pen_ranges(
     );
     let armor_name = armr_props?;
     let armor_props: types::ArmorProps = armor::props::get_armor_prop(armor_name.as_str());
-    console::log_1(&format!("{} {}", armor_props.description, armor_name.as_str()).into());
+    // console::log_1(&format!("{} {}", armor_props.description, armor_name.as_str()).into());
     let binary_search = |projectile: types::Projectile, ob: f64, vs: f64| -> f64 {
         let (mut low, mut high) = (0.1, 60.);
 /*
@@ -150,14 +158,25 @@ pub fn calc_pen_ranges(
             let vlmt = (&mut facehard).run_preset(
                 target_armor, projectile, ob+ob_k, vs, caprmv, caphdrmv, wchwt, wwt
             );
-            if vlmt < vs && facehard.pentp == 6{
+            if vlmt <= vs && pentp == 6{
                 low = mid;
+                pntp = facehard.pentp;
+            }
+            // else if facehard.vnplug <= vs && facehard.pentp >= pentp && pentp >= 4{
+            //     low = mid;
+            //     pntp = facehard.pentp;
+            // }
+            else if facehard.vhol <= vs && facehard.pentp >= pentp{
+                low = mid;
+                pntp = facehard.pentp;
             } else {
                 high = mid;
             }
-            pntp = facehard.pentp;
         }
         // console::log_1(&format!("{pntp}").into());
+        if pntp == 0{
+            return 0.
+        }
         (low + high) / 2.
     };
     let mut output: Vec<dto::RangePenetration> = vec![];

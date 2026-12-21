@@ -243,7 +243,7 @@ export function get_projectile_props(): any;
 
 export function get_projectiles(): any;
 
-export function run_preset(armr: any, proj: any): any;
+export function run_preset(armr: any, proj: any, params: any): any;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
@@ -594,7 +594,7 @@ export interface InitOutput {
     readonly get_drag_tables: () => [number, number, number];
     readonly get_projectile_props: () => [number, number, number];
     readonly get_projectiles: () => [number, number, number];
-    readonly run_preset: (a: any, b: any) => [number, number, number];
+    readonly run_preset: (a: any, b: any, c: any) => [number, number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

@@ -2499,10 +2499,11 @@ export function get_projectiles() {
 /**
  * @param {any} armr
  * @param {any} proj
+ * @param {any} params
  * @returns {any}
  */
-export function run_preset(armr, proj) {
-    const ret = wasm.run_preset(armr, proj);
+export function run_preset(armr, proj, params) {
+    const ret = wasm.run_preset(armr, proj, params);
     if (ret[2]) {
         throw takeFromExternrefTable0(ret[1]);
     }
@@ -2670,9 +2671,6 @@ function __wbg_get_imports() {
         __wbg_length_b03a0fabb109b1e9: function(arg0) {
             const ret = arg0.length;
             return ret;
-        },
-        __wbg_log_ff86bbb34c295e21: function(arg0) {
-            console.log(arg0);
         },
         __wbg_new_13de428334042d26: function(arg0) {
             const ret = new Uint8Array(arg0);

@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@alenaksu/json-viewer": "^2.1.2",
     "@tailwindcss/language-server": "^0.16.0",
     "chart.js": "^4.4.0",
     "vue": "^3.4.0"

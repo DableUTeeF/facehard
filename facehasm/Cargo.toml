@@ -15,7 +15,6 @@ serde-wasm-bindgen = "0.6.5"
 serde_json = "1"
 web-sys = { version = "0.3", features = ["console"] }
 console_error_panic_hook = "0.1"
-polars = { version = "0.51", features = ["csv"] }
 
 # Add math dependencies if needed, e.g., nalgebra or libm for no-std
 # but standard f64 math usually suffices.
@@ -23,3 +22,4 @@ polars = { version = "0.51", features = ["csv"] }
 [dev-dependencies]
 # For testing
 wasm-bindgen-test = "0.3"
+polars = { version = "0.51", features = ["csv"] }

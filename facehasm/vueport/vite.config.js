@@ -6,7 +6,14 @@ import topLevelAwait from 'vite-plugin-top-level-await';
 
 export default defineConfig({
   plugins: [
-    vue(),
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: tag => tag === 'json-viewer'
+        }
+      }
+    })
+    ,
     tailwindcss(),
     wasm(),
     topLevelAwait()

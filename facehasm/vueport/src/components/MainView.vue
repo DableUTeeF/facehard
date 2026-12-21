@@ -5,7 +5,7 @@ import init, {
   get_projectile_props,
   get_armor,
   calc_pen_ranges,
-  calc_ob_pen
+  calc_ob_pen, run_preset
 } from '../pkg/facehasm.js';
 import {interpolate} from './utils.js';
 import {Armor, ArmorProps} from '../pkg/facehasm.d.ts'
@@ -16,7 +16,8 @@ import BaseSelect from './base/BaseSelect.vue';
 import BaseCheckbox from './base/BaseCheckbox.vue';
 import BaseRadioGroup from './base/BaseRadioGroup.vue';
 import LineChart from './base/LineChart.vue';
-
+import '@alenaksu/json-viewer';
+window.litIssuedWarnings = new Set(['dev-mode']);
 const params = reactive({
   ta: 12,
   d: 15,
@@ -31,6 +32,7 @@ const params = reactive({
   wwt: 24,
   vs: 2690,
   ob: 0,
+  pentp: 6,
 });
 
 const wasmReady = ref(false);
@@ -44,6 +46,7 @@ const projDmgShow = ref(false);
 const pen_range = ref(0);
 
 const lineChart = ref(null);
+const facehasm = ref({});
 
 const projectiles = ref([]);
 const projectileProps = ref([]);
@@ -65,7 +68,7 @@ onMounted(async () => {
   const m  = await get_armor();
   armors.value = [...m.keys()].map(x => ({key: x, label: m.get(x)}));
   dragTypes.value = await get_drag_tables();
-  // await calculate()
+  await calculate_preset('range-pen-vs')
 });
 
 const modes = [
@@ -85,13 +88,33 @@ const calcTabs = [
 ];
 
 const resultTabs = [
-  { id: 'range-pen-vs', label: 'Striking Velocity' },
-  { id: 'range-pen-ob', label: 'Striking Angle' },
-  { id: 'ob-pen', label: 'Fixed Thickness Angles' }
+  { id: 'range-pen-vs', label: 'Penetration and Striking Velocity' },
+  { id: 'range-pen-ob', label: 'Penetration and Striking Angle' },
+  { id: 'range-vs-ob', label: 'Striking Angle and Velocity' },
+  { id: 'ob-pen', label: 'Penetration with Fixed Thickness Angles' }
 ];
 
-
 async function calculate(tab){
+  let chosen_projectile = selectedProjectilePropKey.value;
+  if (projTab.value === 'ship'){
+    let proj = await projectiles.value.filter(pp => pp.ship === selectedProjectileKey.value)[0];
+    chosen_projectile = proj.props.description
+    params.d = proj.d;
+    params.wt = proj.wt;
+  }
+  let range_pen_vals;
+  show_ob.value = tab === "range-pen-ob";
+  show_ob_fixed_r.value = tab === "ob-pen";
+  await nextTick();
+  if (show_ob_fixed_r.value){
+    range_pen_vals = await calc_ob_pen(selectedArmor.value, chosen_projectile, params).filter(rp => rp.penetration >= 1)
+  } else {
+    range_pen_vals = await calc_pen_ranges(selectedArmor.value, chosen_projectile, params).filter(rp => rp.penetration >= 1)
+  }
+  return range_pen_vals
+}
+
+async function calculate_original(tab){
   let chosen_projectile = selectedProjectilePropKey.value;
   if (projTab === 'ship'){
     let proj = await projectiles.value.filter(pp => pp.ship === selectedProjectileKey.value)[0];
@@ -99,14 +122,13 @@ async function calculate(tab){
     params.d = proj.d;
     params.wt = proj.wt;
   }
-  let range_pen_vals;
-  show_ob.value = tab === "ob-pen";
-  show_ob_fixed_r.value = tab === "range-pen-ob";
-  if (show_ob_fixed_r.value){
-    range_pen_vals = await calc_ob_pen(selectedArmor.value, chosen_projectile, params)
-  } else {
-    range_pen_vals = await calc_pen_ranges(selectedArmor.value, chosen_projectile, params)
-  }
+  await nextTick();
+  facehasm.value = await run_preset(selectedArmor.value, chosen_projectile, params);
+}
+
+async function calculate_preset(tab){
+  const range_pen_vals = await calculate(tab);
+
   const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
   const indices = points
       .map((p, i) => i)
@@ -144,6 +166,7 @@ async function calculate(tab){
         yAxisID: 'pen',
       },
     ];
+
   }
   if (show_ob.value){
     datasets.value = datasets.value.concat({
@@ -155,7 +178,6 @@ async function calculate(tab){
       borderColor: "#4ade80",
       yAxisID: 'vs',
     },)
-
   } else if (!show_ob_fixed_r.value) {
     datasets.value = datasets.value.concat({
       label: "Striking Velocity",
@@ -166,6 +188,28 @@ async function calculate(tab){
       borderColor: "#a78bfa",
       yAxisID: 'vs',
     },)
+  }
+  if ('range-vs-ob' === tab){
+    datasets.value = [
+      {
+        label: "Striking Velocity",
+        data: range_pen_vals.map(rp => ({
+          x: rp.range,
+          y: rp.vs,
+        })),
+        borderColor: "#a78bfa",
+        yAxisID: 'vs',
+      },
+      {
+        label: "Impact Angle (includes angle of fall)",
+        data: range_pen_vals.map(rp => ({
+          x: rp.range,
+          y: rp.ob,
+        })),
+        borderColor: "#4ade80",
+        yAxisID: 'pen',
+      },
+    ];
   }
   await nextTick();
   // noinspection JSUnresolvedReference
@@ -186,7 +230,7 @@ function switchCalcTab(tab) {
 
 async function switchResultTab(tab) {
   activeResultTab.value = tab;
-  await calculate(tab);
+  await calculate_preset(tab);
 }
 </script>
 
@@ -216,106 +260,6 @@ async function switchResultTab(tab) {
             {{ tab.label }}
           </button>
         </div>
-
-        <!-- Projectile Section -->
-        <section>
-          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
-            <div>
-              <h2 class="text-lg font-semibold">Projectile</h2>
-              <p class="text-slate-400 text-sm">Projectile specifications</p>
-            </div>
-
-            <div class="flex border-b border-slate-800">
-              <button
-                v-for="tab in projTabs"
-                :key="tab.id"
-                class="px-6 py-4 text-sm font-medium border-b-2 transition-colors focus:outline-none"
-                :class="projTab === tab.id
-                  ? 'border-blue-500 text-blue-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'"
-                @click="switchProjTab(tab.id)"
-              >
-                {{ tab.label }}
-              </button>
-            </div>
-
-            <BaseSelect
-              id="projectile"
-              v-if="projTab === 'ship'"
-              v-model="selectedProjectileKey"
-              :label="'Ship Name'"
-              :options="projectiles.map(p => ({label: p.ship, key: p.ship}))"
-            />
-
-            <BaseSelect
-              id="projectileprop"
-              v-if="projTab !== 'ship'"
-              v-model="selectedProjectilePropKey"
-              :label="'Projectile Type'"
-              :options="projectileProps.map(p => ({key: p.description, label: p.nation + ' - ' + p.description}))"
-            />
-
-            <div class="grid grid-cols-4 gap-4">
-              <BaseInput
-                v-if="projTab === 'preset'"
-                label="Diameter"
-                v-model.number="params.d"
-                type="number"
-                unit="in"
-              />
-              <BaseInput
-                v-if="projTab === 'preset'"
-                label="Weight Total"
-                v-model.number="params.wt"
-                type="number"
-                unit="lb"
-              />
-              <BaseSelect
-                v-if="projTab === 'preset'"
-                label="Drag type"
-                v-model="params.drag_type"
-                :options="dragTypes.map(dt => ({key: dt.name, label: dt.name}))"
-              />
-              <BaseInput
-                v-if="projTab === 'preset'"
-                label="Form Factor"
-                v-model.number="params.ff"
-                type="number"
-              />
-
-              <div class="space-y-2 col-span-2">
-                <label class="block text-sm font-medium">Options</label>
-                <div class="flex items-center w-full h-11.5 px-3 bg-slate-800 border border-slate-700 rounded-lg">
-                  <BaseCheckbox
-                    label="Damaged Projectile"
-                    v-model="projDmgShow"
-                  />
-                </div>
-              </div>
-
-              <template v-if="projDmgShow">
-                <BaseRadioGroup
-                  label="AP Cap Status"
-                  v-model.number="params.caprmv"
-                  :options="capOptions"
-                  class="col-span-2"
-                />
-                <BaseInput
-                  label="Windscreen Weight"
-                  v-model.number="params.wwt"
-                  type="number"
-                  unit="lb"
-                />
-                <BaseInput
-                  label="Cap Weight"
-                  v-model.number="params.chwt"
-                  type="number"
-                  unit="lb"
-                />
-              </template>
-            </div>
-          </div>
-        </section>
 
         <!-- Impact Conditions & Armor Section -->
         <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
@@ -354,11 +298,16 @@ async function switchResultTab(tab) {
               />
             </div>
             <div class="flex justify-end pt-2">
-              <button @click="() => calculate(activeResultTab)"
+              <button @click="() => calculate_original(activeResultTab)"
                       class="w-full sm:w-auto px-8 py-3 m-4 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
                 Calculate
               </button>
             </div>
+
+            <div class="bg-slate-900 space-y-5">
+              <json-viewer :data="facehasm"></json-viewer>
+            </div>
+
           </section>
 
           <!-- Range Table Panel -->
@@ -387,12 +336,11 @@ async function switchResultTab(tab) {
                   type="number"
                   unit="deg"
                 />
-              </div>
-              <div class="flex justify-end pt-2">
-                <button @click="() => calculate(activeResultTab)"
-                        class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
-                  Calculate
-                </button>
+                <BaseInput
+                  label="PENTP"
+                  v-model.number="params.pentp"
+                  type="number"
+                />
               </div>
             </div>
 
@@ -413,8 +361,117 @@ async function switchResultTab(tab) {
                 unit="in"
               />
             </div>
+
           </section>
+          <div class="flex justify-end pt-2 m-4 mt-0" v-if="calcTab === 'range'" >
+            <button @click="() => calculate_preset(activeResultTab)"
+                    class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
+              Calculate
+            </button>
+          </div>
+
         </div>
+
+        <!-- Projectile Section -->
+        <section>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
+            <div>
+              <h2 class="text-lg font-semibold">Projectile</h2>
+              <p class="text-slate-400 text-sm">Projectile specifications</p>
+            </div>
+
+            <div class="flex border-b border-slate-800">
+              <button
+                  v-for="tab in projTabs"
+                  :key="tab.id"
+                  class="px-6 py-4 text-sm font-medium border-b-2 transition-colors focus:outline-none"
+                  :class="projTab === tab.id
+                  ? 'border-blue-500 text-blue-400'
+                  : 'border-transparent text-slate-400 hover:text-slate-200'"
+                  @click="switchProjTab(tab.id)"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+
+            <BaseSelect
+                id="projectile"
+                v-if="projTab === 'ship'"
+                v-model="selectedProjectileKey"
+                :label="'Ship Name'"
+                :options="projectiles.map(p => ({label: p.ship, key: p.ship}))"
+            />
+
+            <BaseSelect
+                id="projectileprop"
+                v-if="projTab !== 'ship'"
+                v-model="selectedProjectilePropKey"
+                :label="'Projectile Type'"
+                :options="projectileProps.map(p => ({key: p.description, label: p.nation + ' - ' + p.description}))"
+            />
+
+            <div class="grid grid-cols-4 gap-4">
+              <BaseInput
+                  v-if="projTab === 'preset'"
+                  label="Diameter"
+                  v-model.number="params.d"
+                  type="number"
+                  unit="in"
+              />
+              <BaseInput
+                  v-if="projTab === 'preset'"
+                  label="Weight Total"
+                  v-model.number="params.wt"
+                  type="number"
+                  unit="lb"
+              />
+              <BaseSelect
+                  v-if="projTab === 'preset'"
+                  label="Drag type"
+                  v-model="params.drag_type"
+                  :options="dragTypes.map(dt => ({key: dt.name, label: dt.name}))"
+              />
+              <BaseInput
+                  v-if="projTab === 'preset'"
+                  label="Form Factor"
+                  v-model.number="params.ff"
+                  type="number"
+              />
+
+              <div class="space-y-2 col-span-2">
+                <label class="block text-sm font-medium">Options</label>
+                <div class="flex items-center w-full h-11.5 px-3 bg-slate-800 border border-slate-700 rounded-lg">
+                  <BaseCheckbox
+                      label="Damaged Projectile"
+                      v-model="projDmgShow"
+                  />
+                </div>
+              </div>
+
+              <template v-if="projDmgShow">
+                <BaseRadioGroup
+                    label="AP Cap Status"
+                    v-model.number="params.caprmv"
+                    :options="capOptions"
+                    class="col-span-2"
+                />
+                <BaseInput
+                    label="Windscreen Weight"
+                    v-model.number="params.wwt"
+                    type="number"
+                    unit="lb"
+                />
+                <BaseInput
+                    label="Cap Weight"
+                    v-model.number="params.chwt"
+                    type="number"
+                    unit="lb"
+                />
+              </template>
+            </div>
+          </div>
+        </section>
+
       </div>
 
       <!-- Right: Results -->
