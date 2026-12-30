@@ -101,11 +101,18 @@ async function calculate(){
       paramsClone.vi = proj.muzzle_velocity;
       paramsClone.ff = proj.form_factor;
       paramsClone.drag_type = proj.drag_profile;
+    } else {
+      paramsClone.d = projectile.params.d;
+      paramsClone.wt = projectile.params.wt;
+      paramsClone.vi = projectile.params.vi;
+      paramsClone.ff = projectile.params.ff;
+      paramsClone.drag_type = projectile.params.drag_type;
     }
-    console.log(projTab.value, jj, projectile.projModeTab, paramsClone, chosen_projectile)
     let range_pen_vals;
     await nextTick();
-    range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, paramsClone).filter(rp => rp.penetration >= 1)
+    range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, paramsClone);
+    console.log(range_pen_vals)
+    range_pen_vals = range_pen_vals.filter(rp => rp.penetration >= 1);
     const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
     const indices = points
         .map((p, i) => i)
@@ -174,13 +181,17 @@ async function switchprojTab(tab) {
 }
 
 async function addProj() {
-  if (selectedProjectiles.value.length === 0){
-    selectedProjectiles.value = [{prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: getProjParams()}]
-    await nextTick();
+  selectedProjectiles.value[projTab.value] = {
+    prop: selectedProjectilePropKey.value,
+    ship: selectedShipKey.value,
+    armor: selectedArmor.value,
+    projModeTab: projModeTab.value,
+    params: getProjParams(),
   }
-  projTab.value = selectedProjectiles.value.length
+  await nextTick();
   selectedProjectiles.value = selectedProjectiles.value.concat({prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: getProjParams()})
   await nextTick();
+  projTab.value = selectedProjectiles.value.length-1
 }
 
 </script>

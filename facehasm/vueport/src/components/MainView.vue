@@ -126,7 +126,7 @@ async function calculate_original(tab){
 
 async function calculate_preset(tab){
   const range_pen_vals = await calculate(tab);
-
+  console.log(range_pen_vals);
   const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
   const indices = points
       .map((p, i) => i)
