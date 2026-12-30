@@ -38,7 +38,7 @@ const params = reactive({
   caprmv: 0,
   wchwt: 188,
   chwt: 188,
-  ob_apr: 10,
+  ob_apr: 37,
   wwt: 24,
   vs: 2690,
   ob: 0,
@@ -93,6 +93,9 @@ async function calculate(tab){
     chosen_projectile = proj.props.description
     params.d = proj.d;
     params.wt = proj.wt;
+    params.vi = proj.muzzle_velocity;
+    params.ff = proj.form_factor;
+    params.drag_type = proj.drag_profile;
   }
   let range_pen_vals;
   show_ob.value = tab === "range-pen-ob";
@@ -113,6 +116,9 @@ async function calculate_original(tab){
     chosen_projectile = proj.props.description
     params.d = proj.d;
     params.wt = proj.wt;
+    params.vi = proj.muzzle_velocity;
+    params.ff = proj.form_factor;
+    params.drag_type = proj.drag_profile;
   }
   await nextTick();
   facehasm.value = await run_preset(selectedArmor.value, chosen_projectile, params);
@@ -125,7 +131,13 @@ async function calculate_preset(tab){
   const indices = points
       .map((p, i) => i)
       .sort((a, b) => Math.abs(points[a][1] - params.ta) - Math.abs(points[b][1] - params.ta));
-  pen_range.value = interpolate([points[indices[0]], points[indices[1]]], params.ta)
+  let lo = points[indices[0]];
+  let hi = points[indices[0]+1];
+  if (lo > params.ta){
+    hi = points[indices[0]];
+    lo = points[indices[0]-1];
+  }
+  pen_range.value = interpolate([lo, hi], params.ta)
   datasets.value = [
     {
       label: "Penetration",
@@ -344,6 +356,13 @@ async function switchResultTab(tab) {
                   v-model.number="params.wt"
                   type="number"
                   unit="lb"
+              />
+              <BaseInput
+                  v-if="projTab === 'preset'"
+                  label="Initial velocity"
+                  v-model.number="params.vi"
+                  type="number"
+                  unit="ft/s"
               />
               <BaseSelect
                   v-if="projTab === 'preset'"

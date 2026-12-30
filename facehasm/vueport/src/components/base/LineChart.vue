@@ -99,7 +99,6 @@ const LineChart = {
               if (options.show_ob_fixed_r){
                 return
               }
-              console.log(options.ta);
               const { ctx, chartArea, scales } = chart;
               const y = scales.pen.getPixelForValue(options.ta);
               ctx.save();

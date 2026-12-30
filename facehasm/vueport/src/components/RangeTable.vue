@@ -23,18 +23,6 @@ const selectedArmor = defineModel('selectedArmor')
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <BaseInput
-            label="Initial velocity"
-            v-model.number="params.vi"
-            type="number"
-            unit="ft/s"
-        />
-        <BaseInput
-            label="Air Density"
-            v-model.number="params.air_density"
-            type="number"
-            unit="kg/m³"
-        />
-        <BaseInput
             label="Approach Angle"
             v-model.number="params.ob_apr"
             type="number"
@@ -45,6 +33,12 @@ const selectedArmor = defineModel('selectedArmor')
             v-model.number="params.ob_k"
             type="number"
             unit="deg"
+        />
+        <BaseInput
+            label="Air Density"
+            v-model.number="params.air_density"
+            type="number"
+            unit="kg/m³"
         />
         <BaseInput
             label="PENTP"

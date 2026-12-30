@@ -29,7 +29,7 @@ const params = reactive({
   drag_type: 'KD8',
   caprmv: 0,
   wchwt: 188,
-  ob_apr: 10,
+  ob_apr: 37,
   chwt: 188,
   wwt: 24,
   vs: 2690,
@@ -73,6 +73,9 @@ async function calculate(){
       chosen_projectile = proj.props.description;
       projectile.params.d = proj.d;
       projectile.params.wt = proj.wt;
+      projectile.params.vi = proj.muzzle_velocity;
+      projectile.params.ff = proj.form_factor;
+      projectile.params.drag_type = proj.drag_profile;
     }
     let range_pen_vals;
     await nextTick();
@@ -232,6 +235,13 @@ async function addProj() {
                   v-model.number="params.wt"
                   type="number"
                   unit="lb"
+              />
+              <BaseInput
+                  v-if="projModeTab === 'preset'"
+                  label="Initial velocity"
+                  v-model.number="params.vi"
+                  type="number"
+                  unit="ft/s"
               />
               <BaseSelect
                   v-if="projModeTab === 'preset'"
