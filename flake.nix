@@ -59,10 +59,10 @@
             export PATH=${pkgs.lib.makeBinPath commonTools}:$PATH
 
             # Build Rust/WASM
-            bash ./facehasm/build-dep.sh
+            bash ./facehasm/build.sh
 
             # Build Vue
-            cd vueport/src/pkg
+            cd facehasm/web/vueport/src/pkg
             pnpm install --frozen-lockfile
             pnpm build
           '');
