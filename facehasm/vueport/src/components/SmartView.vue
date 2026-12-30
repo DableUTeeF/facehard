@@ -5,7 +5,7 @@ import BaseCheckbox from "./base/BaseCheckbox.vue";
 import BaseInput from "./base/BaseInput.vue";
 import BaseRadioGroup from "./base/BaseRadioGroup.vue";
 import BaseSelect from "./base/BaseSelect.vue";
-import {nextTick, reactive, ref} from "vue";
+import {nextTick, reactive, ref, toRaw} from "vue";
 import {chartColors, interpolate} from "./utils.js";
 import {calc_ob_pen, calc_pen_ranges} from "../pkg/facehasm.js";
 import RangeTable from "./RangeTable.vue";
@@ -50,11 +50,14 @@ const lineChart = ref(null);
 const facehasm = ref({});
 
 const datasets = ref([]);
-const selectedProjectiles = ref([]);
 
 const selectedProjectilePropKey = ref('38CM PSGR');
 const selectedShipKey = ref('Bismarck');
 const selectedArmor = ref('BRWWIKC');
+
+const selectedProjectiles = ref([
+  {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))},
+]);
 
 const projModeTabs = [
   { id: 'ship', label: 'By Ship' },
@@ -62,7 +65,8 @@ const projModeTabs = [
 ];
 
 async function calculate(){
-  await switchprojTab(projTab.value)
+  selectedProjectiles.value[projTab.value] = {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: params}
+  // await switchprojTab(projTab.value);
   datasets.value = [];
   for (let [jj, projectile] of selectedProjectiles.value.entries()) {
     let chosen_projectile = projectile.prop;
@@ -77,10 +81,10 @@ async function calculate(){
       projectile.params.ff = proj.form_factor;
       projectile.params.drag_type = proj.drag_profile;
     }
+    console.log(projTab.value, jj, projectile.projModeTab, projectile.params, chosen_projectile)
     let range_pen_vals;
     await nextTick();
-    range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, params).filter(rp => rp.penetration >= 1)
-    console.log(range_pen_vals)
+    range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, projectile.params).filter(rp => rp.penetration >= 1)
     const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
     const indices = points
         .map((p, i) => i)
@@ -108,7 +112,7 @@ function switchProjModeTab(tab) {
 }
 
 async function switchprojTab(tab) {
-  selectedProjectiles.value[projTab.value] = {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: params}
+  selectedProjectiles.value[projTab.value] = {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))}
   await nextTick();
   selectedProjectilePropKey.value = selectedProjectiles.value[tab].prop
   selectedShipKey.value = selectedProjectiles.value[tab].ship
@@ -123,11 +127,11 @@ async function switchprojTab(tab) {
 
 async function addProj() {
   if (selectedProjectiles.value.length === 0){
-    selectedProjectiles.value = [{prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: params}]
+    selectedProjectiles.value = [{prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))}]
     await nextTick();
   }
   projTab.value = selectedProjectiles.value.length
-  selectedProjectiles.value = selectedProjectiles.value.concat({prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: params})
+  selectedProjectiles.value = selectedProjectiles.value.concat({prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))})
   await nextTick();
 }
 
