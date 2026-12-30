@@ -30,6 +30,7 @@ const LineChart = {
     pen_range: Number,
     ta: Number,
     show_ob_fixed_r: Boolean,
+    skip_pen_range: Boolean,
   },
 
   data() {
@@ -46,6 +47,9 @@ const LineChart = {
     this.chart?.destroy();
   },
   methods: {
+    async setTaAndRedrawChart(ta){
+      await this.redrawChart();
+    },
     async redrawChart() {
       this.chart?.destroy();
 
@@ -78,31 +82,43 @@ const LineChart = {
                 drawOnChartArea: false,
               },
             },
-          }
+          },
+          plugins: {
+            horizontalLine: {
+              show_ob_fixed_r: this.show_ob_fixed_r,
+              ta: this.ta,
+              pen_range: this.pen_range,
+              skip_pen_range: this.skip_pen_range,
+            }
+          },
         },
         plugins: [
           {
             id: 'horizontalLine',
-            afterDraw(chart) {
-              if (this.show_ob_fixed_r){
+            afterDraw(chart, args, options) {
+              if (options.show_ob_fixed_r){
                 return
               }
+              console.log(options.ta);
               const { ctx, chartArea, scales } = chart;
-              const y = scales.pen.getPixelForValue(this.ta);
+              const y = scales.pen.getPixelForValue(options.ta);
               ctx.save();
               ctx.beginPath();
               ctx.moveTo(chartArea.left, y);
               ctx.lineTo(chartArea.right, y);
-              ctx.strokeStyle = '#7f90a9';
+              ctx.strokeStyle = '#FDE047';
               ctx.lineWidth = 1;
               ctx.stroke();
               ctx.restore();
-              const x = scales.x.getPixelForValue(this.pen_range);
+              if (options.skip_pen_range){
+                return
+              }
+              const x = scales.x.getPixelForValue(options.pen_range);
               ctx.save();
               ctx.beginPath();
               ctx.moveTo(x, chartArea.top);
               ctx.lineTo(x, chartArea.bottom);
-              ctx.strokeStyle = '#7f90a9';
+              ctx.strokeStyle = '#FDE047';
               ctx.lineWidth = 1;
               ctx.stroke();
               ctx.restore();

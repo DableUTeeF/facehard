@@ -77,7 +77,7 @@ async function calculate(){
     let range_pen_vals;
     await nextTick();
     range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, params).filter(rp => rp.penetration >= 1)
-    console.log(range_pen_vals, jj)
+    console.log(range_pen_vals)
     const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
     const indices = points
         .map((p, i) => i)
@@ -96,7 +96,7 @@ async function calculate(){
   }
   await nextTick();
   // noinspection JSUnresolvedReference
-  await lineChart.value?.redrawChart();
+  await lineChart.value?.setTaAndRedrawChart(params.ta ?? 0);
 
 }
 
@@ -311,7 +311,8 @@ async function addProj() {
                 :pen_range="pen_range"
                 :show_ob="show_ob"
                 :ta="params.ta"
-                :show_ob_fixed_r="show_ob_fixed_r"
+                :show_ob_fixed_r="false"
+                :skip_pen_range=true
             >
 
             </LineChart>
