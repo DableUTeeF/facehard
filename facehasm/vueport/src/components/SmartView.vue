@@ -79,26 +79,33 @@ const projparamkeys = [
 ];
 
 async function calculate(){
-  selectedProjectiles.value[projTab.value] = {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: params}
+  selectedProjectiles.value[projTab.value] = {
+    prop: selectedProjectilePropKey.value,
+    ship: selectedShipKey.value,
+    armor: selectedArmor.value,
+    projModeTab: projModeTab.value,
+    params: getProjParams(),
+  }
   // await switchprojTab(projTab.value);
   datasets.value = [];
   for (let [jj, projectile] of selectedProjectiles.value.entries()) {
+    const paramsClone = structuredClone(toRaw(params));
     let chosen_projectile = projectile.prop;
     let label = chosen_projectile;
     if (projectile.projModeTab === 'ship'){
       let proj = await props.projectiles.filter(pp => pp.ship === projectile.ship)[0];  // why the fuck did I put await here?????
       label = projectile.ship;
       chosen_projectile = proj.props.description;
-      projectile.params.d = proj.d;
-      projectile.params.wt = proj.wt;
-      projectile.params.vi = proj.muzzle_velocity;
-      projectile.params.ff = proj.form_factor;
-      projectile.params.drag_type = proj.drag_profile;
+      paramsClone.d = proj.d;
+      paramsClone.wt = proj.wt;
+      paramsClone.vi = proj.muzzle_velocity;
+      paramsClone.ff = proj.form_factor;
+      paramsClone.drag_type = proj.drag_profile;
     }
-    console.log(projTab.value, jj, projectile.projModeTab, projectile.params, chosen_projectile)
+    console.log(projTab.value, jj, projectile.projModeTab, paramsClone, chosen_projectile)
     let range_pen_vals;
     await nextTick();
-    range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, projectile.params).filter(rp => rp.penetration >= 1)
+    range_pen_vals = await calc_pen_ranges(projectile.armor, chosen_projectile, paramsClone).filter(rp => rp.penetration >= 1)
     const points = range_pen_vals.map(rp => ([rp.range, rp.penetration]));
     const indices = points
         .map((p, i) => i)
@@ -131,19 +138,36 @@ async function setProjProps(){
   selectedProjectilePropKey.value = proj.props.description;
 }
 
+function getProjParams(){
+  const pp = structuredClone(toRaw(params));
+  return {
+    d: pp.d,
+    wt: pp.wt,
+    vi: pp.vi,
+    ff: pp.ff,
+    drag_type: pp.drag_type,
+  }
+}
+
 async function switchProjModeTab(tab) {
   projModeTab.value = tab;
 }
 
 async function switchprojTab(tab) {
-  selectedProjectiles.value[projTab.value] = {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))}
+  selectedProjectiles.value[projTab.value] = {
+    prop: selectedProjectilePropKey.value,
+    ship: selectedShipKey.value,
+    armor: selectedArmor.value,
+    projModeTab: projModeTab.value,
+    params: getProjParams(),
+  }
   await nextTick();
   selectedProjectilePropKey.value = selectedProjectiles.value[tab].prop
   selectedShipKey.value = selectedProjectiles.value[tab].ship
   selectedArmor.value = selectedProjectiles.value[tab].armor
   projModeTab.value = selectedProjectiles.value[tab].projModeTab;
   projTab.value = tab;
-  for (const p in params){
+  for (const p in selectedProjectiles.value[tab].params){
     params[p] = selectedProjectiles.value[tab].params[p];
   }
   await nextTick();
@@ -151,11 +175,11 @@ async function switchprojTab(tab) {
 
 async function addProj() {
   if (selectedProjectiles.value.length === 0){
-    selectedProjectiles.value = [{prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))}]
+    selectedProjectiles.value = [{prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: getProjParams()}]
     await nextTick();
   }
   projTab.value = selectedProjectiles.value.length
-  selectedProjectiles.value = selectedProjectiles.value.concat({prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: structuredClone(toRaw(params))})
+  selectedProjectiles.value = selectedProjectiles.value.concat({prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: getProjParams()})
   await nextTick();
 }
 
