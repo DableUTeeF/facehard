@@ -62,7 +62,7 @@
             bash ./facehasm/build.sh
 
             # Build Vue
-            cd facehasm/web/vueport/src/pkg
+            cd facehasm/web/vueport
             pnpm install --frozen-lockfile
             pnpm build
           '');
