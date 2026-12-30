@@ -64,6 +64,20 @@ const projModeTabs = [
   { id: 'preset', label: 'From Projectile Preset' }
 ];
 
+const projparamkeys = [
+  "d",
+  "wt",
+  "vi",
+  "ff",
+  "air_density",
+  "drag_type",
+  "caprmv",
+  "wchwt",
+  "chwt",
+  "wwt",
+  "pentp",
+];
+
 async function calculate(){
   selectedProjectiles.value[projTab.value] = {prop: selectedProjectilePropKey.value, ship: selectedShipKey.value, armor: selectedArmor.value, projModeTab: projModeTab.value, params: params}
   // await switchprojTab(projTab.value);
@@ -72,7 +86,7 @@ async function calculate(){
     let chosen_projectile = projectile.prop;
     let label = chosen_projectile;
     if (projectile.projModeTab === 'ship'){
-      let proj = await props.projectiles.filter(pp => pp.ship === projectile.ship)[0];
+      let proj = await props.projectiles.filter(pp => pp.ship === projectile.ship)[0];  // why the fuck did I put await here?????
       label = projectile.ship;
       chosen_projectile = proj.props.description;
       projectile.params.d = proj.d;
@@ -107,7 +121,17 @@ async function calculate(){
 
 }
 
-function switchProjModeTab(tab) {
+async function setProjProps(){
+  let proj = await props.projectiles.filter(pp => pp.ship === selectedShipKey.value)[0];
+  params.d = proj.d;
+  params.wt = proj.wt;
+  params.vi = proj.muzzle_velocity;
+  params.ff = proj.form_factor;
+  params.drag_type = proj.drag_profile;
+  selectedProjectilePropKey.value = proj.props.description;
+}
+
+async function switchProjModeTab(tab) {
   projModeTab.value = tab;
 }
 
@@ -215,6 +239,7 @@ async function addProj() {
                 v-model="selectedShipKey"
                 :label="'Ship Name'"
                 :options="projectiles.map(p => ({label: p.ship, key: p.ship}))"
+                @update:modelValue="setProjProps"
             />
 
             <BaseSelect
