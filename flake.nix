@@ -62,7 +62,7 @@
             bash ./facehasm/build.sh
 
             # Build Vue
-            cd facehasm/web/vueport
+            cd facehasm/vueport
             pnpm install --frozen-lockfile
             pnpm build
           '');
@@ -72,12 +72,12 @@
           type = "app";
           program = toString (pkgs.writeShellScript "serve" ''
             PORT=''${1:-8080}
-            if [ ! -f facehasm/web/index.html ]; then
-              echo "facehasm/web/ not built yet. Run ./build.sh or nix run .#build first." >&2
+            if [ ! -f facehasm/vueport/dist/index.html ]; then
+              echo "facehasm/vueport/dist not built yet. Run ./build.sh or nix run .#build first." >&2
               exit 1
             fi
-            echo "Serving facehasm/web/ at http://localhost:$PORT"
-            exec ${pkgs.python3}/bin/python3 -m http.server "$PORT" -d facehasm/web
+            echo "Serving facehasm/vueport/dist at http://localhost:$PORT"
+            exec ${pkgs.python3}/bin/python3 -m http.server "$PORT" -d facehasm/vueport/dist
           '');
         };
         apps.default = self.apps.${system}.serve;
