@@ -30,11 +30,13 @@
         tailwind = pkgs.tailwindcss_4 or pkgs.tailwindcss;
 
         commonTools = [
-          rustToolchain
-          pkgs.wasm-pack
-          pkgs.wasm-bindgen-cli
-          pkgs.binaryen
-          tailwind
+            rustToolchain
+            pkgs.wasm-pack
+            pkgs.wasm-bindgen-cli
+            pkgs.binaryen
+            tailwind
+            pkgs.nodejs
+            pkgs.pnpm
         ];
       in
       {
