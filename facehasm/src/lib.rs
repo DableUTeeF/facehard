@@ -123,6 +123,7 @@ pub fn calc_pen_ranges(
     let d = param_json["d"].as_f64().unwrap();
     let d_mm = d / MM_TO_INCH;
     let ob_k = param_json["ob_k"].as_f64().unwrap();
+    let ob_apr = param_json["ob_apr"].as_f64().unwrap();
     let wt = param_json["wt"].as_f64().unwrap();
     let wt_kg = wt / KG_TO_LB;
     let ff = param_json["ff"].as_f64().unwrap();  // i=1.02 relative to Projectile Type 2
@@ -156,7 +157,7 @@ pub fn calc_pen_ranges(
                 1.,
             );
             let vlmt = (&mut facehard).run_preset(
-                target_armor, projectile, ob+ob_k, vs, caprmv, caphdrmv, wchwt, wwt
+                target_armor, projectile, ob, vs, caprmv, caphdrmv, wchwt, wwt
             );
             if vlmt <= vs && pentp == 6{
                 low = mid;
@@ -194,12 +195,13 @@ pub fn calc_pen_ranges(
             env.clone(),
         );
         let last = results.last().unwrap();
+        let combined_angle = (ob_apr.to_radians().tan().powi(2) + (-last.ld * RAD_TO_DEG + ob_k).to_radians().tan().powi(2)).sqrt().atan().to_degrees();
         let thk = binary_search(
             projectile,
-            -last.ld * RAD_TO_DEG,
+            combined_angle,
             last.vo * METER_TO_FOOT,
         );
-        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: thk, vs:  last.vo * METER_TO_FOOT, ob: (-last.ld * RAD_TO_DEG) + ob_k})
+        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: thk, vs:  last.vo * METER_TO_FOOT, ob: combined_angle})
     }
     serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
 }
@@ -224,7 +226,8 @@ pub fn calc_ob_pen(
     let param_json = params_cvt?;
     let ta = param_json["ta"].as_f64().unwrap();
     let wwt = param_json["wwt"].as_f64().unwrap();
-    let wchwt = param_json["wchwt"].as_f64().unwrap();
+    let chwt = param_json["chwt"].as_f64().unwrap();
+    let wchwt = wwt + chwt;
     let caprmvflg = param_json["caprmv"].as_i64().unwrap();
     let caprmv = caprmvflg == 1;
     let caphdrmv = caprmvflg == 2;
@@ -232,6 +235,7 @@ pub fn calc_ob_pen(
     let d = param_json["d"].as_f64().unwrap();
     let d_mm = d / MM_TO_INCH;
     let ob_k = param_json["ob_k"].as_f64().unwrap();
+    let ob_apr = param_json["ob_apr"].as_f64().unwrap();
     let wt = param_json["wt"].as_f64().unwrap();
     let wt_kg = wt / KG_TO_LB;
     let ff = param_json["ff"].as_f64().unwrap();  // i=1.02 relative to Projectile Type 2
@@ -250,15 +254,16 @@ pub fn calc_ob_pen(
         let (mut low, mut high) = (0.1, 60.);
         let mut pntp: i32 = 0;
         for i in 0..=14 {
-            let mid = (low + high) / 2.;
+            let mid:f64 = (low + high) / 2.;
             let mut facehard = facehard80::FaceHard80::default();
             let target_armor = types::Armor::new(
                 armor_props,
                 ta,
                 1.,
             );
+            let combined_angle = (mid.to_radians().tan().powi(2) + ob1.to_radians().tan().powi(2)).sqrt().atan().to_degrees();
             let vlmt = (&mut facehard).run_preset(
-                target_armor, projectile, mid+ob1, vs, caprmv, caphdrmv, wchwt, wwt
+                target_armor, projectile, combined_angle, vs, caprmv, caphdrmv, wchwt, wwt
             );
             if vlmt < vs && facehard.pentp == 6{
                 low = mid;
@@ -288,7 +293,7 @@ pub fn calc_ob_pen(
             -last.ld * RAD_TO_DEG,
             last.vo * METER_TO_FOOT,
         );
-        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: dgr, vs:  last.vo * METER_TO_FOOT, ob: -last.ld * RAD_TO_DEG + dgr})
+        output.push(dto::RangePenetration{ range: last.rg * METER_TO_FOOT / 3., penetration: dgr, vs:  last.vo * METER_TO_FOOT, ob: (dgr.to_radians().tan().powi(2) + (-last.ld * RAD_TO_DEG).to_radians().tan().powi(2)).sqrt().atan().to_degrees()})
     }
     serde_wasm_bindgen::to_value(&output).map_err(|e| JsError::new(&format!("serialize: {e}")))
 

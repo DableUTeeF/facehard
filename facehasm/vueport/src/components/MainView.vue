@@ -1,5 +1,5 @@
 <script setup>
-import init, {
+import {
   get_drag_tables,
   get_projectiles,
   get_projectile_props,
@@ -17,7 +17,15 @@ import BaseCheckbox from './base/BaseCheckbox.vue';
 import BaseRadioGroup from './base/BaseRadioGroup.vue';
 import LineChart from './base/LineChart.vue';
 import '@alenaksu/json-viewer';
-window.litIssuedWarnings = new Set(['dev-mode']);
+import RangeTable from "./RangeTable.vue";
+
+const props = defineProps({
+  projectiles: Array,
+  projectileProps: Array,
+  armors: Array,
+  dragTypes: Array,
+});
+
 const params = reactive({
   ta: 12,
   d: 15,
@@ -29,14 +37,14 @@ const params = reactive({
   drag_type: 'KD8',
   caprmv: 0,
   wchwt: 188,
+  chwt: 188,
+  ob_apr: 10,
   wwt: 24,
   vs: 2690,
   ob: 0,
   pentp: 6,
 });
 
-const wasmReady = ref(false);
-const activeMode = ref('oneone');
 const projTab = ref('ship');
 const calcTab = ref('range');
 const activeResultTab = ref('range-pen-vs');
@@ -48,10 +56,6 @@ const pen_range = ref(0);
 const lineChart = ref(null);
 const facehasm = ref({});
 
-const projectiles = ref([]);
-const projectileProps = ref([]);
-const armors = ref([]);
-const dragTypes = ref([]);
 const datasets = ref([]);
 
 const selectedProjectilePropKey = ref('38CM PSGR');
@@ -59,23 +63,8 @@ const selectedProjectileKey = ref('Bismarck');
 const selectedArmor = ref('BRWWIKC');
 
 onMounted(async () => {
-  await init();
-  wasmReady.value = true;
-
-  projectiles.value = await get_projectiles();
-  projectileProps.value = await get_projectile_props();
-
-  const m  = await get_armor();
-  armors.value = [...m.keys()].map(x => ({key: x, label: m.get(x)}));
-  dragTypes.value = await get_drag_tables();
   await calculate_preset('range-pen-vs')
 });
-
-const modes = [
-  { id: 'oneone', label: 'One on One' },
-  { id: 'onemany', label: 'One on Many' },
-  { id: 'manyone', label: 'Many on One' }
-];
 
 const projTabs = [
   { id: 'ship', label: 'By Ship' },
@@ -97,7 +86,10 @@ const resultTabs = [
 async function calculate(tab){
   let chosen_projectile = selectedProjectilePropKey.value;
   if (projTab.value === 'ship'){
-    let proj = await projectiles.value.filter(pp => pp.ship === selectedProjectileKey.value)[0];
+    let proj = await props.projectiles.filter(pp => pp.ship === selectedProjectileKey.value)[0];
+    // if (!proj){
+    //   return;
+    // }
     chosen_projectile = proj.props.description
     params.d = proj.d;
     params.wt = proj.wt;
@@ -117,7 +109,7 @@ async function calculate(tab){
 async function calculate_original(tab){
   let chosen_projectile = selectedProjectilePropKey.value;
   if (projTab === 'ship'){
-    let proj = await projectiles.value.filter(pp => pp.ship === selectedProjectileKey.value)[0];
+    let proj = await props.projectiles.filter(pp => pp.ship === selectedProjectileKey.value)[0];
     chosen_projectile = proj.props.description
     params.d = proj.d;
     params.wt = proj.wt;
@@ -216,10 +208,6 @@ async function calculate_preset(tab){
   await lineChart.value?.redrawChart();
 }
 
-function switchModeTab(tab) {
-  activeMode.value = tab;
-}
-
 function switchProjTab(tab) {
   projTab.value = tab;
 }
@@ -235,32 +223,10 @@ async function switchResultTab(tab) {
 </script>
 
 <template>
-  <main class="mx-16 px-6 md:px-12 py-8 space-y-8">
-    <header class="space-y-1">
-      <h1 class="text-4xl font-semibold tracking-tight">Faceharder (Vue Port)</h1>
-      <p class="text-slate-400 text-sm">
-        A Rust + Web Assembly implementation of FaceHard80
-      </p>
-    </header>
-
+  <main class="space-y-8">
     <div class="min-[2000px]:grid min-[2000px]:grid-cols-2 gap-6">
       <!-- Left: Configuration -->
       <div class="space-y-6">
-        <!-- Mode Tabs -->
-        <div class="flex border-b border-slate-800">
-          <button
-            v-for="tab in modes"
-            :key="tab.id"
-            class="px-6 py-4 text-sm font-medium border-b-2 transition-colors focus:outline-none"
-            :class="activeMode === tab.id
-              ? 'border-blue-500 text-blue-400'
-              : 'border-transparent text-slate-400 hover:text-slate-200'"
-            @click="switchModeTab(tab.id)"
-          >
-            {{ tab.label }}
-          </button>
-        </div>
-
         <!-- Impact Conditions & Armor Section -->
         <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
           <div class="flex border-b border-slate-800">
@@ -311,58 +277,12 @@ async function switchResultTab(tab) {
           </section>
 
           <!-- Range Table Panel -->
-          <section v-if="calcTab === 'range'" class="p-6 space-y-5 grid grid-cols-1 md:grid-cols-2 min-[2000px]:grid-cols-1 gap-6">
-            <div class="bg-slate-900 space-y-5">
-              <div>
-                <h2 class="text-lg font-semibold">Range Table</h2>
-                <p class="text-slate-400 text-sm">Configure range table parameters</p>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <BaseInput
-                  label="Initial velocity"
-                  v-model.number="params.vi"
-                  type="number"
-                  unit="ft/s"
-                />
-                <BaseInput
-                  label="Air Density"
-                  v-model.number="params.air_density"
-                  type="number"
-                  unit="kg/m³"
-                />
-                <BaseInput
-                  label="Impact Angle Adjustment"
-                  v-model.number="params.ob_k"
-                  type="number"
-                  unit="deg"
-                />
-                <BaseInput
-                  label="PENTP"
-                  v-model.number="params.pentp"
-                  type="number"
-                />
-              </div>
-            </div>
-
-            <div class="bg-slate-900 space-y-5">
-              <div>
-                <h2 class="text-lg font-semibold">Armor</h2>
-                <p class="text-slate-400 text-sm">Target armor properties</p>
-              </div>
-              <BaseSelect
-                label="Armor type"
-                v-model="selectedArmor"
-                :options="armors"
-              />
-              <BaseInput
-                label="Thickness"
-                v-model.number="params.ta"
-                type="number"
-                unit="in"
-              />
-            </div>
-
-          </section>
+          <RangeTable
+            v-if="calcTab === 'range'"
+            :params="params"
+            :armors="armors"
+            :selected-armor="selectedArmor"
+          ></RangeTable>
           <div class="flex justify-end pt-2 m-4 mt-0" v-if="calcTab === 'range'" >
             <button @click="() => calculate_preset(activeResultTab)"
                     class="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-900">
