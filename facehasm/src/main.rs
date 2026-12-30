@@ -9,7 +9,6 @@ use facehasm::types::{Armor, DragTable, Projectile};
 use serde_json::{json, Value, Map};
 use wasm_bindgen::{JsError, JsValue};
 use facehasm::projectile::get_projectiles;
-use polars::prelude::*;
 
 
 fn binary_search(projectile: Projectile, rt: &str, ob: f64, vs: f64) -> f64{
@@ -79,50 +78,18 @@ fn row_validate(row: &Vec<Value>, rt: &str) -> (f64, f64, f64, f64, f64, f64){
     (last_jp.rg, last_jp.vo, range, striking_velocity, belt_penetration, thk)
 }
 
-fn validate_table() -> PolarsResult<()>{
-    let data = std::fs::read_to_string("/home/palm/PycharmProjects/facehard/naval_gun_range_tables.json").unwrap();
-    let data2 = std::fs::read_to_string("/home/palm/PycharmProjects/facehard/naval_gun_list.json").unwrap();
-    let rt: Value = serde_json::from_str(&data).unwrap();
-    let gl: Value = serde_json::from_str(&data2).unwrap();
-
-    for i in 0..21 {
-        let rt_n = &rt[i]["rt"].as_str().unwrap();
-        println!("{rt_n}", );
-        let mut df = df![
-            "range_gt" => Vec::<f64>::new(),
-            "range_pd" => Vec::<f64>::new(),
-            "vs_gt" => Vec::<f64>::new(),
-            "vs_pd" => Vec::<f64>::new(),
-            "pen_gt" => Vec::<f64>::new(),
-            "pen_pd" => Vec::<f64>::new(),
-        ]?;
-
-        let mm = &rt[i]["range_table"].as_array();
-        for j in 0..mm.unwrap().len() - 1 {
-            let (rg, vo, range, striking_velocity, belt_penetration, thk) = row_validate(
-                mm.unwrap()[j]["source_values"].as_array().unwrap(),
-                rt_n,
-            );
-            let row = df![
-                "range_gt" => [range],
-                "range_pd" => [rg],
-                "vs_gt" => [striking_velocity],
-                "vs_pd" => [vo * METER_TO_FOOT],
-                "pen_gt" => [belt_penetration],
-                "pen_pd" => [thk],
-            ]?;
-
-            df.vstack_mut(&row)?;
-
-        }
-        let mut file = std::fs::File::create(format!("/home/palm/PycharmProjects/facehard/output/rust_validation/{rt_n}.csv"))?;
-        CsvWriter::new(&mut file).finish(&mut df)?;
-    }
-    Ok(())
-}
-
 fn main() {
-    validate_table();
+    let [ob_des, ob_apr, ob_k]: [f64;3] = [14., 37., 10.];
+    let combined_angle = ((
+        ob_des.to_radians().cos()
+        * ob_k.to_radians().cos()
+        * ob_apr.to_radians().cos())
+        - (ob_des.to_radians().sin()
+        * ob_k.to_radians().sin()))
+        .acos()
+        .to_degrees();
+    println!("{combined_angle}",);
+
     // let mut facehard = FaceHard80::default();
     // let x = (&mut facehard).run_preset(
     //     Armor::new(KCAA1911, 22.5625, 1.),

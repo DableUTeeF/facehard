@@ -195,7 +195,15 @@ pub fn calc_pen_ranges(
             env.clone(),
         );
         let last = results.last().unwrap();
-        let combined_angle = (ob_apr.to_radians().tan().powi(2) + (-last.ld * RAD_TO_DEG + ob_k).to_radians().tan().powi(2)).sqrt().atan().to_degrees();
+        let ob_des = -last.ld * RAD_TO_DEG;
+        let combined_angle = ((
+            ob_des.to_radians().cos()
+                * ob_k.to_radians().cos()
+                * ob_apr.to_radians().cos())
+            - (ob_des.to_radians().sin()
+            * ob_k.to_radians().sin()))
+            .acos()
+            .to_degrees();
         let thk = binary_search(
             projectile,
             combined_angle,
