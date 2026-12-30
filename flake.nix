@@ -53,7 +53,7 @@
           '';
         };
 
-        # nix run .#build runs ./build.sh with the right PATH. Output lands in
+        # nix run .#build runs ./build-dep.sh with the right PATH. Output lands in
         # ./web rather than the nix store so cargo can pull from crates.io.
         apps.build = {
           type = "app";
@@ -61,7 +61,7 @@
             export PATH=${pkgs.lib.makeBinPath commonTools}:$PATH
 
             # Build Rust/WASM
-            bash ./facehasm/build.sh
+            bash ./facehasm/build-dep.sh
 
             # Build Vue
             cd facehasm/vueport
@@ -75,7 +75,7 @@
           program = toString (pkgs.writeShellScript "serve" ''
             PORT=''${1:-8080}
             if [ ! -f facehasm/vueport/dist/index.html ]; then
-              echo "facehasm/vueport/dist not built yet. Run ./build.sh or nix run .#build first." >&2
+              echo "facehasm/vueport/dist not built yet. Run ./build-dep.sh or nix run .#build first." >&2
               exit 1
             fi
             echo "Serving facehasm/vueport/dist at http://localhost:$PORT"
