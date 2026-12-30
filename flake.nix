@@ -57,7 +57,7 @@
           type = "app";
           program = toString (pkgs.writeShellScript "wows-lag-check-build" ''
             export PATH=${pkgs.lib.makeBinPath commonTools}:$PATH
-            exec bash ./facehasm/build.sh
+            exec bash ./facehasm/build-dep.sh
           '');
         };
 
@@ -67,7 +67,7 @@
           program = toString (pkgs.writeShellScript "wows-lag-check-serve" ''
             PORT=''${1:-8080}
             if [ ! -f facehasm/web/index.html ]; then
-              echo "facehasm/web/ not built yet. Run ./build.sh or nix run .#build first." >&2
+              echo "facehasm/web/ not built yet. Run ./build-dep.sh or nix run .#build first." >&2
               exit 1
             fi
             echo "Serving facehasm/web/ at http://localhost:$PORT"
