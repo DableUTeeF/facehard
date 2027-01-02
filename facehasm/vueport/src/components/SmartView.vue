@@ -123,7 +123,10 @@ async function calculate(){
       label: label,
       data: range_pen_vals.map(rp => ({
         x: rp.range,
-        y: rp.penetration
+        y: rp.penetration,
+        ob: rp.ob,
+        vs: rp.vs,
+        elevation: rp.elevation,
       })),
       borderColor: chartColors[jj % 10],
       yAxisID: 'pen',
@@ -131,7 +134,7 @@ async function calculate(){
   }
   await nextTick();
   // noinspection JSUnresolvedReference
-  await lineChart.value?.setTaAndRedrawChart(params.ta ?? 0);
+  await lineChart.value?.setTaAndRedrawChart(1);
 
 }
 

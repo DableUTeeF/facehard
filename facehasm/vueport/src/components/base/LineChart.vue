@@ -48,9 +48,9 @@ const LineChart = {
   },
   methods: {
     async setTaAndRedrawChart(ta){
-      await this.redrawChart();
+      await this.redrawChart(true);
     },
-    async redrawChart() {
+    async redrawChart(extra_legends=false) {
       this.chart?.destroy();
 
       this.chart = new Chart(this.$refs.chartCanvas, {
@@ -89,7 +89,25 @@ const LineChart = {
               ta: this.ta,
               pen_range: this.pen_range,
               skip_pen_range: this.skip_pen_range,
-            }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const p = context.raw;
+                  if (!extra_legends){
+                    return
+                  }
+
+                  return [
+                    `Range: ${Math.round(p.x).toLocaleString()} yd`,
+                    `Penetration: ${p.y.toFixed(2)} in`,
+                    `Striking Angle: ${p.ob.toFixed(2)} deg`,
+                    `Striking Velocity: ${Math.round(p.vs).toLocaleString()} ft/s`,
+                    `Elevation: ${p.elevation.toFixed(2)} deg`,
+                  ];
+                }
+              }
+            },
           },
         },
         plugins: [
